@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TraffiCure — real Delhi from OSM</title>
+<style>
+  :root{ --ink:#07291B; --pulse:#B8F5D2; --leaf:#2E8F5F; }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--ink);overflow:hidden}
+  #scene{position:fixed;inset:0}
+  #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:var(--ink);color:var(--pulse);font:12px/1.6 'IBM Plex Mono',monospace;
+    letter-spacing:.16em;text-align:center;padding:24px;z-index:5;transition:opacity .5s}
+  #boot.gone{opacity:0;pointer-events:none}
+  #hud{position:fixed;left:16px;bottom:14px;color:var(--pulse);font:11px/1.5 monospace;
+    letter-spacing:.12em;opacity:.8;z-index:4}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="boot">LOADING DELHI&hellip;</div>
+<div id="hud">drag to orbit · scroll to zoom</div>
+
+<script>
+/* ====== CONFIG ====== */
+const DATA_URL = 'assets/delhi.geojson';   // <- your OSM export goes here
+const FALLBACK_HEIGHT = [8, 22];           // metres, when a building has no height/levels tag
+const LEVEL_HEIGHT = 3.2;                   // metres per floor (building:levels → height)
+
+const boot = document.getElementById('boot');
+function diag(msg){ boot.classList.remove('gone'); boot.innerHTML = msg; }
+
+/* ====== SCENE ====== */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07291B);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 1, 100000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.getElementById('scene').appendChild(renderer.domElement);
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+
+scene.add(new THREE.AmbientLight(0x6fae8e, 0.8));
+const key=new THREE.DirectionalLight(0xdfffe9,1.0); key.position.set(0.4,1,0.3); scene.add(key);
+const rim=new THREE.DirectionalLight(0x5B9DFF,0.35); rim.position.set(-0.5,0.4,-0.6); scene.add(rim);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+/* materials in palette */
+const matBuild = new THREE.MeshStandardMaterial({color:0x3d6b54, roughness:0.92, metalness:0.02, emissive:0x0c241a, emissiveIntensity:0.10, flatShading:true});
+const matRoad  = new THREE.MeshStandardMaterial({color:0x16382a, roughness:0.95, metalness:0, emissive:0x06210f, emissiveIntensity:0.2});
+const matGround= new THREE.MeshStandardMaterial({color:0x06201a, roughness:1, metalness:0});
+
+/* ====== projection: lng/lat -> local metres ====== */
+const R = 6378137;
+function project(lng,lat,lng0,lat0){
+  const x = (lng-lng0)*Math.PI/180*R*Math.cos(lat0*Math.PI/180);
+  const z = -(lat-lat0)*Math.PI/180*R;
+  return [x, z];
+}
+function parseHeight(p){
+  if(!p) return null;
+  if(p.height){ const h=parseFloat(String(p.height)); if(!isNaN(h)) return h; }
+  if(p['building:levels']){ const l=parseFloat(p['building:levels']); if(!isNaN(l)) return l*LEVEL_HEIGHT; }
+  return null;
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* extrude one polygon ring (array of [lng,lat]) into an upright building geometry */
+function buildingGeo(ring, h, lng0, lat0){
+  if(ring.length < 4) return null;
+  const shape = new THREE.Shape();
+  for(let i=0;i<ring.length;i++){ const [x,z]=project(ring[i][0],ring[i][1],lng0,lat0);
+    if(i===0) shape.moveTo(x,-z); else shape.lineTo(x,-z); }   // shapeY = -worldZ so it extrudes upright, unflipped
+  let geo;
+  try{ geo = new THREE.ExtrudeGeometry(shape, {depth:h, bevelEnabled:false, steps:1}); }
+  catch(e){ return null; }
+  geo.rotateX(-Math.PI/2);   // footprint -> XZ ground, extrude -> +Y
+  return geo;
+}
+
+/* ====== load + build ====== */
+fetch(DATA_URL).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+.then(gj=>{
+  const feats = gj.features || [];
+  if(!feats.length) throw new Error('no features in GeoJSON');
+
+  // find centre from all coordinates
+  let minLng=180,maxLng=-180,minLat=90,maxLat=-90, n=0;
+  const scan = c => { if(typeof c[0]==='number'){ minLng=Math.min(minLng,c[0]);maxLng=Math.max(maxLng,c[0]);minLat=Math.min(minLat,c[1]);maxLat=Math.max(maxLat,c[1]);n++; } else c.forEach(scan); };
+  feats.forEach(f=> f.geometry && f.geometry.coordinates && scan(f.geometry.coordinates));
+  if(!n) throw new Error('no coordinates found');
+  const lng0=(minLng+maxLng)/2, lat0=(minLat+maxLat)/2;
+
+  const buildGeos=[]; let roadCount=0;
+  const roadGroup=new THREE.Group(); scene.add(roadGroup);
+
+  feats.forEach(f=>{
+    const g=f.geometry, p=f.properties||{};
+    if(!g) return;
+    // ---- buildings ----
+    if((g.type==='Polygon'||g.type==='MultiPolygon') && (p.building||p['building:part'])){
+      const h = parseHeight(p) || rnd(FALLBACK_HEIGHT[0],FALLBACK_HEIGHT[1]);
+      const polys = g.type==='Polygon' ? [g.coordinates] : g.coordinates;
+      polys.forEach(poly=>{ const outer=poly[0]; const geo=buildingGeo(outer,h,lng0,lat0); if(geo) buildGeos.push(geo); });
+    }
+    // ---- roads ----
+    else if((g.type==='LineString'||g.type==='MultiLineString') && p.highway){
+      const lines = g.type==='LineString' ? [g.coordinates] : g.coordinates;
+      const major = /motorway|trunk|primary/.test(p.highway);
+      const w = major?9: /secondary|tertiary/.test(p.highway)?5:2.5;
+      lines.forEach(line=>{
+        for(let i=0;i<line.length-1;i++){
+          const [ax,az]=project(line[i][0],line[i][1],lng0,lat0);
+          const [bx,bz]=project(line[i+1][0],line[i+1][1],lng0,lat0);
+          const dx=bx-ax, dz=bz-az, len=Math.hypot(dx,dz); if(len<0.5) continue;
+          const seg=new THREE.Mesh(new THREE.PlaneGeometry(w,len), matRoad);
+          seg.rotation.x=-Math.PI/2; seg.rotation.z=-Math.atan2(dx,dz);
+          seg.position.set((ax+bx)/2,0.3,(az+bz)/2); roadGroup.add(seg); roadCount++;
+        }
+      });
+    }
+  });
+
+  // merge all buildings into one mesh for performance
+  if(buildGeos.length){
+    let mesh;
+    if(THREE.BufferGeometryUtils && THREE.BufferGeometryUtils.mergeBufferGeometries){
+      const merged = THREE.BufferGeometryUtils.mergeBufferGeometries(buildGeos, false);
+      mesh = new THREE.Mesh(merged, matBuild);
+    } else { mesh = new THREE.Group(); buildGeos.forEach(g=>mesh.add(new THREE.Mesh(g,matBuild))); }
+    scene.add(mesh);
+  }
+
+  // ground + framing
+  const [pminX,pminZ]=project(minLng,maxLat,lng0,lat0);
+  const [pmaxX,pmaxZ]=project(maxLng,minLat,lng0,lat0);
+  const spanX=Math.abs(pmaxX-pminX), spanZ=Math.abs(pmaxZ-pminZ), radius=Math.max(spanX,spanZ)/2;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(radius*4,radius*4), matGround);
+  ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
+  scene.fog=new THREE.Fog(0x07291B, radius*1.2, radius*4.5);
+
+  camera.position.set(radius*0.9, radius*0.8, radius*1.1);
+  controls.target.set(0,0,0); controls.update();
+
+  document.getElementById('hud').textContent =
+    `DELHI · ${buildGeos.length} buildings · ${roadCount} road segments · drag to orbit`;
+  boot.classList.add('gone');
+})
+.catch(err=>{
+  console.error(err);
+  diag(`Couldn't load <b>${DATA_URL}</b><br><br>${err.message}<br><br>`+
+    `Export an OSM area as GeoJSON, save it as assets/delhi.geojson,<br>and serve this page over http (Live Server).`);
+});
+
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+Export your hand+phone model from Blender as:
+  trafficure-phone.glb
+
+Steps in Blender:
+1. Select your hand + phone objects
+2. File > Export > glTF 2.0 (.glb/.gltf)
+3. Format: glTF Binary (.glb)
+4. Check "Selected Objects" if you only want those
+5. Enable: Include > Materials, Compression (Draco)
+6. Save as: trafficure-phone.glb
+7. Drop the file in this /assets folder
+
+Then refresh — it auto-loads into the Fusion section.
+Tune scale/position in index.html (search "tune these to fit your model").

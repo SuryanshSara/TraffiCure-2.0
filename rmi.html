@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" class="anim">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Roads Management Insights · TraffiCure</title>
+<meta name="description" content="Google's first public-sector traffic data product, explained by the partner who deploys it. What RMI is, how it compares, and what deployments taught us." />
+<meta name="author" content="Lepton Software" />
+<meta name="theme-color" content="#07291B" />
+<meta name="color-scheme" content="dark light" />
+<meta name="robots" content="index,follow" />
+<link rel="canonical" href="https://trafficure.com/rmi.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="TraffiCure" />
+<meta property="og:title" content="Roads Management Insights · TraffiCure" />
+<meta property="og:description" content="Google's first public-sector traffic data product, explained by the partner who deploys it." />
+<meta property="og:url" content="https://trafficure.com/rmi.html" />
+<meta property="og:image" content="https://trafficure.com/assets/og-rmi.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="TraffiCure — Roads Management Insights" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Roads Management Insights · TraffiCure" />
+<meta name="twitter:description" content="Google's first public-sector traffic data product, explained by the partner who deploys it." />
+<meta name="twitter:image" content="https://trafficure.com/assets/og-rmi.png" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='23'%20fill='%2315522D'/%3E%3Cpath%20transform='translate(15.31,80.26)%20scale(0.07702,-0.07702)'%20d='M217%20641%20199%20500H358L355%20462L195%20460Q191%20418%20185.5%20373.5Q180%20329%20176.0%20285.0Q172%20241%20169.0%20200.5Q166%20160%20166%20127Q166%20108%20168.5%2087.5Q171%2067%20181.0%2053.5Q191%2040%20213%2040Q223%2040%20237.5%2044.0Q252%2048%20270.0%2063.0Q288%2078%20307%20110L333%2093Q304%2042%20270.5%2015.5Q237%20-11%20189%20-11Q150%20-11%20127.5%205.5Q105%2022%2095.0%2049.0Q85%2076%2085%20107Q85%20145%2088.0%20199.5Q91%20254%2097.0%20320.5Q103%20387%20111%20459L22%20458L25%20500Q94%20500%20127.0%20537.0Q160%20574%20179%20641ZM642%20511Q685%20511%20719.0%20495.5Q753%20480%20772.5%20453.5Q792%20427%20792%20394Q792%20372%20781.0%20358.5Q770%20345%20750%20345Q726%20344%20716.5%20359.0Q707%20374%20707%20385Q707%20394%20709.5%20404.0Q712%20414%20720%20423Q715%20451%20692.5%20463.5Q670%20476%20641%20476Q598%20476%20569.0%20453.0Q540%20430%20523.0%20393.0Q506%20356%20498.5%20313.5Q491%20271%20491%20231Q491%20161%20506.5%20118.5Q522%2076%20550.0%2057.0Q578%2038%20613%2038Q639%2038%20667.0%2049.5Q695%2061%20721.0%2088.5Q747%20116%20766%20164L801%20147Q776%2089%20743.0%2054.5Q710%2020%20672.5%204.5Q635%20-11%20596%20-11Q508%20-11%20455.5%2042.5Q403%2096%20403%20208Q403%20257%20417.0%20310.0Q431%20363%20460.0%20408.5Q489%20454%20534.5%20482.5Q580%20511%20642%20511Z'%20fill='%23ECEAE4'/%3E%3Ccircle%20cx='79'%20cy='19'%20r='6.2'%20fill='%232E9B5E'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   TOKENS  (mirrors css/style.css)
+   ============================================================ */
+:root{
+  --ink:#07291B;
+  --paper:#eceae4;
+  --pulse-hot:#EFFFF6;
+  --pulse:#B8F5D2;
+  --leaf:#2E8F5F;
+  --ink-25:rgba(7,41,27,.25);
+  --ink-45:rgba(7,41,27,.45);
+  --ink-12:rgba(7,41,27,.12);
+  --ink-07:rgba(7,41,27,.07);
+  --paper-45:rgba(236,234,228,.45);
+  --paper-20:rgba(236,234,228,.20);
+  --paper-10:rgba(236,234,228,.10);
+  --t-clear:#3DDC68;
+  --t-slow:#FFC53D;
+  --t-jam:#FF4136;
+  --amber:#B07F1A;
+  --f-disp:'Berico','Fraunces',Georgia,serif;
+  --f-body:'Lora',Georgia,'Times New Roman',serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --f-acc:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--f-body);
+  font-weight:500;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ============================================================
+   HALFTONE BACKDROP - duotone dot field per surface
+   ============================================================ */
+.sec{position:relative;padding:13vh clamp(20px,7vw,120px);overflow:hidden}
+.sec > *{position:relative;z-index:2}
+.sec::before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background-image:radial-gradient(var(--dot,var(--ink-12)) 1px,transparent 1.7px);
+  background-size:15px 15px;
+  opacity:.6;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+          mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+}
+.ink{background:var(--ink);color:var(--paper);--dot:rgba(46,143,95,.30)}
+.paper{background:var(--paper);color:var(--ink);--dot:var(--ink-12)}
+.ink a{color:var(--pulse)}
+
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ============================================================
+   SHARED TYPE
+   ============================================================ */
+.eyebrow{
+  font-family:var(--f-mono);font-size:12px;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--leaf);margin-bottom:26px;
+}
+.ink .eyebrow{color:var(--pulse)}
+.eyebrow .num{color:inherit;opacity:.7}
+.eyebrow::after{content:"";width:34px;height:1px;background:currentColor;opacity:.4}
+
+h1,h2,h3{font-family:var(--f-disp);font-weight:500;letter-spacing:-.012em;line-height:1.02}
+h1{font-size:clamp(46px,8vw,108px);font-weight:500}
+h2{font-size:clamp(34px,5.4vw,76px);margin-bottom:.5em}
+h3{font-size:clamp(20px,2vw,27px);letter-spacing:-.015em}
+em,.acc{font-family:var(--f-acc);font-style:italic;font-weight:500}
+h1 em,h2 em,h3 em,h1 .acc,h2 .acc,h3 .acc{color:var(--leaf)}
+.lede{font-size:clamp(17px,1.55vw,21px);max-width:62ch;line-height:1.62;color:var(--ink-45)}
+.ink .lede{color:var(--paper-45)}
+p.body{font-size:clamp(15px,1.15vw,17px);line-height:1.66;max-width:68ch;color:var(--ink-45);margin-left:auto;margin-right:auto;text-align:center}
+.ink p.body{color:var(--paper-45)}
+strong{font-weight:700;color:inherit}
+
+/* ============================================================
+   DASHBOARD LAUNCHER - matches the front page (index.html):
+   frosted glass chip (label + globe) top-right, opens a dropdown.
+   ============================================================ */
+@media (max-width:700px){
+           }
+
+/* ============================================================
+   BADGE / PILL
+   ============================================================ */
+.badge{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--f-mono);font-size:11.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  padding:8px 14px;border-radius:40px;border:1px solid var(--ink-25);color:var(--ink-45);
+}
+.ink .badge{border-color:var(--paper-20);color:var(--paper-45)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--t-clear);box-shadow:0 0 0 3px rgba(61,220,104,.2)}
+.badge.live .dot{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{min-height:96svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero .eyebrow{justify-content:center}
+.hero h1{margin:.18em auto .32em;max-width:16ch}
+.hero .lede{max-width:58ch;margin:0 auto 40px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:46px;justify-content:center}
+.btn{
+  font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:15px 24px;border-radius:40px;text-decoration:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;transition:.22s;border:1px solid transparent;
+}
+.btn-mint{background:var(--pulse);color:var(--ink)}
+.btn-mint:hover{background:var(--pulse-hot);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--paper);border-color:var(--paper-20)}
+.btn-ghost:hover{border-color:var(--pulse);color:var(--pulse)}
+.paper .btn-ghost{color:var(--ink);border-color:var(--ink-25)}
+.paper .btn-ghost:hover{border-color:var(--leaf);color:var(--leaf)}
+.btn .arr{transition:transform .22s}
+.btn:hover .arr{transform:translateX(4px)}
+
+.ticks{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:center}
+.tick{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.04em;color:var(--ink-45)}
+.tick svg{width:16px;height:16px;color:var(--t-clear);flex:none}
+
+/* ============================================================
+   GENERIC SECTION HEAD
+   ============================================================ */
+.head{margin:0 auto 46px;text-align:center}
+.head h2{max-width:20ch;margin-left:auto;margin-right:auto}
+.head .eyebrow{justify-content:center}
+.head .lede{max-width:64ch;margin:22px auto 0}
+
+/* ============================================================
+   03 - PRIMITIVE CARDS
+   ============================================================ */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{
+  border:1px solid var(--paper-20);border-radius:18px;padding:30px 26px 32px;
+  background:rgba(236,234,228,.03);position:relative;overflow:hidden;
+}
+.paper .card{border-color:var(--ink-12);background:rgba(255,255,255,.55)}
+.card .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--leaf);margin-bottom:18px}
+.ink .card .k{color:var(--pulse)}
+.card h3{margin-bottom:12px}
+.card p{font-size:14.5px;line-height:1.62;color:var(--paper-45)}
+.paper .card p{color:var(--ink-45)}
+.card .pipe{
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--leaf);
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--paper-10);
+}
+.paper .card .pipe{border-top-color:var(--ink-07);color:var(--leaf)}
+
+.pipeline-note{
+  margin-top:24px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.04em;
+  color:var(--ink-45);display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.pipeline-note .step{padding:7px 13px;border:1px solid var(--ink-12);border-radius:40px}
+.pipeline-note .to{opacity:.5}
+
+/* ============================================================
+   04 - NEW FEEDS
+   ============================================================ */
+.feed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:34px}
+.feed{
+  border:1px solid var(--ink-12);border-radius:18px;padding:28px 24px;background:rgba(255,255,255,.6);
+}
+.feed .meta{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);margin-bottom:16px}
+.feed h3{margin-bottom:8px}
+.feed .tagline{font-family:var(--f-acc);font-style:italic;font-size:18px;color:var(--ink);margin-bottom:14px}
+.feed p{font-size:14px;line-height:1.6;color:var(--ink-45)}
+
+.timeline{display:flex;flex-direction:column;gap:0;margin-top:18px;border-top:1px dashed var(--ink-12);padding-top:14px}
+.tl-row{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:7px 0;font-family:var(--f-mono);font-size:12px}
+.tl-row .t{color:var(--leaf);text-align:right}
+.tl-row .e{color:var(--ink-45);display:flex;align-items:center;gap:9px}
+.tl-row .e::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dotcol,var(--t-slow))}
+.tl-row.acc .e::before{background:var(--t-jam)}
+.tl-row.stop .e::before{background:var(--t-slow)}
+.tl-row.clear .e::before{background:var(--t-clear)}
+.tl-row.haz .e::before{background:var(--amber)}
+
+.quote{
+  margin:36px auto 0;border-left:3px solid var(--leaf);padding:6px 0 6px 26px;max-width:60ch;text-align:left;
+}
+.quote p{font-family:var(--f-acc);font-style:italic;font-size:clamp(20px,2.3vw,30px);line-height:1.35;color:var(--ink)}
+.quote .cite{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-45);margin-top:16px}
+
+/* ============================================================
+   05 - CHANGES (ink)
+   ============================================================ */
+.changes{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;margin-top:10px}
+.change{border-top:1px solid var(--ink-12);padding-top:20px}
+.change h3{margin-bottom:12px;color:var(--leaf)}
+.change h3 .lab{font-family:var(--f-acc);font-style:italic;color:var(--ink)}
+.change p{font-size:15px;line-height:1.62;color:var(--ink-45)}
+
+/* ============================================================
+   06 - COMPARISON TABLE
+   ============================================================ */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+table.cmp{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
+table.cmp th,table.cmp td{text-align:left;padding:16px 18px;vertical-align:top}
+table.cmp thead th{
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);font-weight:500;
+}
+table.cmp thead th:first-child{border-radius:12px 0 0 0}
+table.cmp thead th:last-child{border-radius:0 12px 0 0}
+table.cmp tbody tr:nth-child(even){background:var(--ink-07)}
+table.cmp td.dim{font-family:var(--f-mono);font-size:13px;letter-spacing:.02em;color:var(--ink-45);white-space:nowrap}
+table.cmp td.rmi{font-weight:700;color:var(--ink)}
+table.cmp td.alt{font-family:var(--f-mono);font-size:13px;color:var(--amber)}
+table.cmp td.win{font-size:13.5px;color:var(--leaf)}
+table.cmp tbody tr{border-bottom:1px solid var(--ink-07)}
+
+/* ============================================================
+   07 - LIMITS
+   ============================================================ */
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}
+.limit{border-left:2px solid var(--t-jam);padding:4px 0 4px 22px}
+.limit h3{margin-bottom:10px}
+.limit p{font-size:14.5px;line-height:1.6;color:var(--ink-45)}
+
+/* ============================================================
+   08 - ACTIVATION PATHS
+   ============================================================ */
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
+.path{border:1px solid var(--ink-12);border-radius:18px;padding:28px 24px;background:rgba(255,255,255,.6);display:flex;flex-direction:column}
+.path .p-k{font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--leaf);margin-bottom:14px}
+.path h3{margin-bottom:12px}
+.path p{font-size:14px;line-height:1.6;color:var(--ink-45);flex:1}
+.path .speed{margin-top:18px;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--ink);padding-top:14px;border-top:1px solid var(--ink-07)}
+.path .speed b{color:var(--leaf)}
+
+/* ============================================================
+   09 - FIELD NOTES (ink)
+   ============================================================ */
+.notes{display:flex;flex-direction:column;gap:0}
+.note{border-top:1px solid var(--ink-12);padding:26px 0;display:grid;grid-template-columns:54px 1fr;gap:22px}
+.note .n{font-family:var(--f-mono);font-size:13px;color:var(--leaf)}
+.note h3{margin-bottom:12px;color:var(--ink);max-width:30ch}
+.note h3 em{color:var(--leaf)}
+.note p{font-size:15px;line-height:1.62;color:var(--ink-45)}
+
+/* ============================================================
+   10 - CLOSER + CTA
+   ============================================================ */
+.closer{text-align:center}
+.closer .eyebrow{justify-content:center}
+.closer .lede{margin:22px auto 38px}
+.closer h2{margin-left:auto;margin-right:auto}
+.cta-band{text-align:left}
+.cta-band{
+  margin-top:40px;border:1px solid var(--ink-12);border-radius:22px;
+  padding:clamp(30px,4vw,52px);background:rgba(255,255,255,.6);
+  display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between;
+}
+.cta-band .ct h3{margin-bottom:8px}
+.cta-band .ct p{font-size:14.5px;color:var(--ink-45);max-width:46ch}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq{display:flex;flex-direction:column;gap:0;max-width:880px;margin-top:8px}
+details.q{border-bottom:1px solid var(--ink-12)}
+details.q summary{
+  list-style:none;cursor:pointer;padding:22px 44px 22px 0;position:relative;
+  font-family:var(--f-disp);font-weight:600;font-size:clamp(16px,1.5vw,20px);letter-spacing:-.01em;
+}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::after{
+  content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  font-family:var(--f-mono);font-size:22px;color:var(--leaf);transition:transform .25s;
+}
+details.q[open] summary::after{content:"-"}
+details.q .a{padding:0 44px 24px 0;font-size:15px;line-height:1.66;color:var(--ink-45);max-width:72ch}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{background:var(--ink);color:var(--paper);padding:48px clamp(20px,7vw,120px);text-align:center}
+footer .lockup{font-family:var(--f-disp);font-weight:600;font-size:22px;letter-spacing:-.02em}
+footer .lockup em{font-family:var(--f-acc);font-style:italic;font-weight:400;color:var(--pulse)}
+footer .meta{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;color:var(--paper-45);margin-top:12px}
+
+/* ============================================================
+   REVEAL
+   ============================================================ */
+html.anim .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+html.anim .rv.in{opacity:1;transform:none}
+html.anim .rv-d1{transition-delay:.08s}
+html.anim .rv-d2{transition-delay:.16s}
+html.anim .rv-d3{transition-delay:.24s}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .grid3,.feed-grid,.paths{grid-template-columns:1fr}
+  .changes,.limits{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .badge.live .dot{animation:none}
+  html.anim .rv{opacity:1;transform:none;transition:none}
+}
+/* ============================================================
+   STACKING CARDS - panels pin and the previous recedes as the
+   next slides up over it. Desktop + motion-ok only; otherwise
+   normal document flow (no clipping on mobile / reduced-motion).
+   ============================================================ */
+@media (min-width:900px) and (prefers-reduced-motion:no-preference){
+  body{background:var(--paper)}
+  .stack-card{
+    position:sticky;top:0;min-height:100svh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding-top:9vh;padding-bottom:9vh;
+    border-radius:30px 30px 0 0;overflow:hidden;
+    transform-origin:50% 0;will-change:transform,filter;
+    box-shadow:0 -1px 0 rgba(7,41,27,.05),0 -30px 60px rgba(7,41,27,.10);
+  }
+  .stack-card.hero{min-height:100svh}
+}
+/* ===== sticky-map split: map pinned left, cards scroll right ===== */
+.rmi-split{position:relative;background:var(--paper)}
+.rmi-stage{display:block}
+/* map panel is its own independent layer: never fades, scales or recedes
+   with the subheading reveal/stack animations */
+.rmi-stage,.rmi-stage .city-band{transform:none!important;filter:none!important;opacity:1!important}
+.rmi-stage .city-band{height:100svh!important;border:0!important}
+.rmi-flow{position:relative}
+@media (min-width:900px){
+  .rmi-split{display:grid;grid-template-columns:24% 76%;align-items:start}
+  .rmi-stage{position:sticky;top:0;height:100svh;align-self:start}
+  .rmi-stage .city-band{height:100svh!important}
+  .rmi-flow{border-left:1px solid rgba(7,41,27,.10)}
+  .rmi-flow .sec{padding:13vh clamp(28px,4vw,72px)}
+}
+@media (max-width:899px){
+  .rmi-stage{position:relative;height:46svh}
+  .rmi-stage .city-band{height:46svh!important}
+}
+/* ===== RMI hero - landing-page headline treatment ===== */
+.hero{align-items:flex-start;justify-content:flex-end;text-align:left;padding-bottom:12vh;padding-top:17vh}
+.hero .wrap{width:100%;margin:0}
+.hero h1{font-size:clamp(48px,8.6vw,140px);line-height:.95;letter-spacing:-.01em;font-weight:400;max-width:none;margin:0 0 .3em}
+.hero h1 .row{display:block}
+.hero h1 em{font-family:var(--f-acc);font-style:italic;font-weight:500;color:var(--leaf);letter-spacing:-.01em}
+.hero .lede{max-width:60ch;margin:0 0 38px}
+.hero .cta-row{justify-content:flex-start;margin-bottom:40px}
+.hero .ticks{justify-content:flex-start}
+.hero .badge{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;border:1px solid var(--leaf);color:var(--leaf);background:transparent;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 16px;border-radius:0;margin-bottom:6px}
+.hero .badge .dot{background:var(--pulse);box-shadow:none}
+
+/* ===== CTA legibility + layout ===== */
+.btn{font-size:13px}
+.cta-row{gap:16px}
+.cta-band{gap:28px}
+.cta-band .ct{flex:1 1 360px;min-width:0}
+.cta-band > .btn{flex:0 0 auto;white-space:nowrap}
+@media(max-width:640px){ .cta-band{flex-direction:column;align-items:flex-start} .cta-band > .btn{width:100%;justify-content:center} }
+
+/* ===== animated dotted-map background (hero / closer / FAQ) ===== */
+.cb-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sec > .cb-bg{z-index:0}
+.cb-bg .city-band{position:absolute!important;inset:0;height:100%!important;border:0!important;opacity:.55}
+.cb-bg .cb-top,.cb-bg .cb-legend{display:none!important}
+.cb-bg::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(236,234,228,.55),rgba(236,234,228,.80))}
+.hero .cb-bg .city-band{opacity:.8}
+.hero .cb-bg::after{background:linear-gradient(180deg,rgba(236,234,228,.30),rgba(236,234,228,.62))}
+/* FAQ flipped dark so the map reads underneath */
+.faq-dark details.q{border-bottom-color:var(--ink-12)}
+.faq-dark details.q summary{color:var(--ink)}
+.faq-dark details.q .a{color:var(--ink-45)}
+.faq-dark .head h2{color:var(--ink)}
+.faq-dark .head h2 em{color:var(--leaf)}
+
+/* fix: .ink a{color:pulse} was overriding button text colour (mint text on mint pill) */
+.ink a.btn-mint,a.btn-mint{color:var(--ink)}
+.ink a.btn-ghost{color:var(--paper)}
+.paper a.btn-ghost{color:var(--ink)}
+
+/* ===== alignment pass: consistent left alignment across the page ===== */
+.hero .wrap{width:auto;max-width:1180px;margin:0 auto}
+.head{text-align:left}
+.head h2{margin-left:0;margin-right:0;max-width:30ch}
+.head .lede{margin-left:0;margin-right:0;max-width:70ch}
+.head .eyebrow,.closer .eyebrow{justify-content:flex-start}
+.closer{text-align:left}
+.closer .lede{margin-left:0;margin-right:0;max-width:74ch}
+.closer h2{margin-left:0;margin-right:0}
+.badge{align-self:flex-start}
+
+/* Dashboard dropdown */
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(7,41,27,.12);box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.dash-launch{position:fixed;top:28px;right:32px;z-index:9999;display:inline-flex;align-items:center;gap:14px;padding:7px 7px 7px 24px;border-radius:999px;cursor:pointer;color:var(--ink,#07291B);transition:transform .18s ease,border-color .18s ease,background .18s ease;pointer-events:auto}
+.dash-launch:hover{transform:translateY(-1px)}
+.dash-launch[aria-expanded="true"]{border-color:var(--leaf,#2E8F5F);background:rgba(255,255,255,.95)}
+.dash-label{font-family:'IBM Plex Mono',monospace;font-size:14.5px;font-weight:500;letter-spacing:.16em;color:var(--ink,#07291B);white-space:nowrap;line-height:1;user-select:none}
+.dash-globe{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(7,41,27,.14);color:var(--leaf,#2E8F5F);background:rgba(255,255,255,.55)}
+.dash-globe svg{width:29px;height:29px;display:block}
+.dash-menu{position:fixed;top:84px;right:32px;z-index:9999;display:none;flex-direction:column;min-width:184px;border-radius:14px;overflow:hidden;pointer-events:auto}
+.dash-menu.open{display:flex}
+.dash-menu a{padding:13px 22px;color:var(--ink,#07291B);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.1em;border-bottom:1px solid rgba(7,41,27,.08)}
+.dash-menu a:last-child{border-bottom:0}
+.dash-menu a:hover{background:rgba(46,143,95,.10);color:var(--leaf,#2E8F5F)}
+.dash-menu a[aria-current="page"]{color:var(--leaf,#2E8F5F)}
+@media(max-width:700px){.dash-launch{top:16px;right:14px;padding:6px 6px 6px 18px;gap:11px}.dash-label{font-size:12.5px}.dash-globe{width:40px;height:40px}.dash-globe svg{width:25px;height:25px}.dash-menu{top:66px;right:14px}}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Roads Management Insights",
+  "description": "Google's first public-sector traffic data product, explained by the partner who deploys it.",
+  "url": "https://trafficure.com/rmi.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TraffiCure",
+    "url": "https://trafficure.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Lepton Software",
+    "url": "https://leptonsoftware.com"
+  }
+}
+</script>
+<link rel="stylesheet" href="css/responsive-fixes.css">
+</head>
+<body>
+<button class="dash-launch glass" id="dashLaunch" aria-expanded="false" aria-controls="dashMenu" aria-label="Open menu"><span class="dash-label">Dashboard</span><span class="dash-globe" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="14"/><ellipse cx="18" cy="18" rx="6.5" ry="14"/><path d="M4 18h28M6.5 11h23M6.5 25h23"/></svg></span></button>
+<nav class="dash-menu glass" id="dashMenu"><a href="index.html">Home</a><a href="rmi.html" aria-current="page">RMI</a><a href="why-us.html">Why Us</a><a href="blog.html">Blog</a></nav>
+
+<!-- DASHBOARD LAUNCHER: matches the front page -->
+  </nav>
+</div>
+/a></nav>
+
+<!-- ============ HERO ============ -->
+<header class="sec stack-card paper hero">
+  <div class="cb-bg" aria-hidden="true"><div class="city-band" data-bg="1"></div></div>
+  <div class="wrap">
+    <span class="badge live rv"><span class="dot"></span>Roads Management Insights</span>
+    <h1 class="rv rv-d1">
+      <span class="row">Google opened the traffic vault.</span>
+      <span class="row">Here is how to <em>use it.</em></span>
+    </h1>
+    <p class="lede rv rv-d2">Google built the most useful traffic dataset on the planet, then handed road authorities the keys. This is the plain guide to what RMI is, what shipped this month, how it stacks up against the tools you already pay for, and what we learned running it in real cities.</p>
+    <div class="cta-row rv rv-d2">
+      <a class="btn btn-mint" href="#contact">Request a demo <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#product">How RMI works</a>
+    </div>
+    <div class="ticks rv rv-d3">
+      <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>A Google Maps Platform partner for 15 years</span>
+      <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Activation in 4 to 8 weeks</span>
+      <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Live in Pune, deploying globally</span>
+    </div>
+  </div>
+</header>
+
+<!-- ====== STICKY-MAP SPLIT (from §02): map pinned independent left, stack-cards recede on the right ====== -->
+<div class="rmi-split">
+<div class="rmi-stage">
+  <div class="city-band"
+       data-label="Mumbai, live flow"></div>
+</div>
+<div class="rmi-flow">
+
+<!-- ============ 02 BACKSTORY ============ -->
+<section class="sec stack-card paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">02</span> The backstory</span>
+      <h2>Why Google opened the <em>vault</em> now.</h2>
+    </div>
+    <p class="body rv rv-d1" style="margin-bottom:18px">For eighteen years the most useful traffic dataset on the planet powered the blue, yellow and red lines on a billion phones, and never reached the people who actually run the roads. Google Maps users sent billions of movement signals every day. Google turned them into the colours drivers see. The agencies responsible for those roads could not see any of it.</p>
+    <p class="body rv rv-d1" style="margin-bottom:18px">That changed on <strong>August 25, 2025</strong>. Google launched Roads Management Insights, a Google Maps Platform product built for public road operators. The first cities were a varied bunch: Colorado DOT on the I-70 corridor, the toll operator Abertis in Spain, and the Greek research institute CERTH. The data is the same data Google has refined for two decades. What is new is that road authorities can finally use it directly.</p>
+    <p class="body rv rv-d2">For us, this is the foundation we had been waiting for. We have been a Google Maps Platform partner for fifteen years, and RMI is the product that lets us bring Google's data to the cities and DOTs we work with, at a scale and price nothing else in the market can match.</p>
+  </div>
+</section>
+
+<!-- ============ 03 PRODUCT ============ -->
+<section class="sec stack-card paper" id="product">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">03</span> The product, plainly</span>
+      <h2>Three primitives, <em>one pipeline.</em></h2>
+      <p class="lede">RMI is a feed, not a finished app. Three building blocks feed one pipeline, and that difference is what separates a project that ships in eight weeks from one that drifts for eight months.</p>
+    </div>
+    <div class="grid3">
+      <div class="card rv rv-d1">
+        <div class="k">01 Roads Selection API</div>
+        <h3>Scope the network</h3>
+        <p>Hand Google the network you care about, by polygon, GIS layer or a list of highway numbers, and everything downstream is scoped to it. You pay for the size of what you select.</p>
+        <div class="pipe">→ defines your road graph</div>
+      </div>
+      <div class="card rv rv-d2">
+        <div class="k">02 BigQuery historical</div>
+        <h3>Travel time patterns</h3>
+        <p>Typical speeds and travel times by day of week and time of day, built from months of aggregated movement. This is the foundation for corridor studies, before and after analysis, and capacity planning.</p>
+        <div class="pipe">→ the "what usually happens"</div>
+      </div>
+      <div class="card rv rv-d3">
+        <div class="k">03 Pub/Sub real time</div>
+        <h3>Live speeds</h3>
+        <p>Current speeds per segment, refreshed about every two minutes. It powers live dashboards, incident detection and dynamic rerouting. It is not sub second, so it is not for signal control, but it is fast enough for everything you watch on a screen.</p>
+        <div class="pipe">→ the "what is happening"</div>
+      </div>
+    </div>
+    <p class="body rv rv-d2" style="margin-top:30px;color:var(--ink-45)"><strong style="color:var(--leaf)">What you do not get from Google:</strong> dashboards, alerts, incident correlation, stakeholder reports, or any interface at all. RMI is plumbing. Everything operators actually see and act on gets built by your team, a partner, or a platform like TraffiCure that ships those layers ready to go. Agencies that build the layer themselves almost always underestimate it. That is four to six months of focused engineering, even with a strong team.</p>
+  </div>
+</section>
+
+<!-- ============ 04 BRAND NEW ============ -->
+<section class="sec stack-card paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="badge live" style="margin-bottom:22px"><span class="dot"></span>Just shipped, May 2026</span>
+      <h2>What Google added this <em>month.</em></h2>
+      <p class="lede">In the first week of May 2026, Google added three new experimental feeds to RMI. Each is useful on its own. Stacked together, they move RMI from a speed and travel time service to something close to a full operational picture.</p>
+    </div>
+    <div class="feed-grid">
+      <div class="feed rv rv-d1">
+        <div class="meta">Vehicle counts, hourly</div>
+        <h3>Counts without a sensor</h3>
+        <p class="tagline">How many vehicles passed a point, every hour.</p>
+        <p>Anonymous hourly vehicle counts per segment, for capacity studies, signal timing, and the before and after analysis that used to need a sensor by the road.</p>
+      </div>
+      <div class="feed rv rv-d2">
+        <div class="meta">Harsh braking, point data</div>
+        <h3>The safety signal nobody else has</h3>
+        <p class="tagline">Risk you can see before the crashes.</p>
+        <p>Anonymous harsh braking events at intersection scale. It is the first real proxy for road design risk across a whole network, visible without installing anything, and it shows up ahead of the crash data that follows.</p>
+      </div>
+      <div class="feed rv rv-d3">
+        <div class="meta">User reported incidents</div>
+        <h3>The crowd as your incident feed</h3>
+        <p class="tagline">Higher recall than cameras.</p>
+        <p>The same accident, hazard and stopped vehicle reports that Maps users submit in the app, now flowing straight to your operations centre, faster than a call centre ever could.</p>
+        <div class="timeline">
+          <div class="tl-row acc"><span class="t">2m</span><span class="e">Accident reported</span></div>
+          <div class="tl-row stop"><span class="t">11m</span><span class="e">Stopped vehicle</span></div>
+          <div class="tl-row clear"><span class="t">18m</span><span class="e">Cleared</span></div>
+          <div class="tl-row haz"><span class="t">23m</span><span class="e">Hazard, debris</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="quote rv rv-d1">
+      <p>"The biggest unlock is simulation. Until this month, RMI gave us the 'what is happening.' Now we can model the 'what if.'"</p>
+      <div class="cite">From the field, on the May 2026 release</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 WHAT CHANGES ============ -->
+<section class="sec stack-card paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">05</span> What changes</span>
+      <h2>What RMI changes for the people who <em>run the roads.</em></h2>
+    </div>
+    <div class="changes">
+      <div class="change rv rv-d1">
+        <h3><span class="lab">It changes</span> what you see.</h3>
+        <p>Most cities could see the 3% of the network covered by cameras, and maybe 15% covered by Bluetooth detectors. The other 80% and more was invisible to operations. RMI fills almost all of it, almost immediately, with no hardware to install.</p>
+      </div>
+      <div class="change rv rv-d1">
+        <h3><span class="lab">It changes</span> how fast you know.</h3>
+        <p>The old incident workflow goes like this: a citizen calls, the centre logs it, a unit is sent, the unit reports back. That takes 15 to 90 minutes. RMI collapses the first half, because the network itself tells you something is wrong in about two minutes.</p>
+      </div>
+      <div class="change rv rv-d2">
+        <h3><span class="lab">It changes</span> what you can argue for.</h3>
+        <p>Before and after corridor performance becomes clear in days, not quarters. A signal retiming, a one way conversion, a bus lane trial: each one turns into evidence. That changes which projects get funded and which get dropped.</p>
+      </div>
+      <div class="change rv rv-d2">
+        <h3><span class="lab">It changes</span> what you can answer.</h3>
+        <p>Is traffic getting better or worse? Until RMI the honest answer was that we did not know at that level of detail. Now it is yes or no, by corridor, by hour, by week. That is a different kind of agency than most departments are used to.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 COMPARE ============ -->
+<section class="sec stack-card paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">06</span> Compare</span>
+      <h2>How RMI compares to what you <em>have today.</em></h2>
+      <p class="lede">The honest answer to whether you should replace what you have is almost never all or nothing. It is usually a hybrid that depends on your corridors and your decisions. Here is the side by side view from a team that has run RMI alongside INRIX, TomTom Move and sensors.</p>
+    </div>
+    <div class="tbl-scroll rv rv-d1">
+      <table class="cmp">
+        <thead>
+          <tr><th>Dimension</th><th>RMI</th><th>INRIX / TomTom / Sensors</th><th>Where each wins</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="dim">Data source</td><td class="rmi">Google Maps consumer movement</td><td class="alt">Fleet / probe / hardware</td><td class="win">RMI on consumer corridors</td></tr>
+          <tr><td class="dim">Coverage</td><td class="rmi">All mapped roads</td><td class="alt">Strong where installed</td><td class="win">RMI for network wide visibility</td></tr>
+          <tr><td class="dim">Refresh rate</td><td class="rmi">about 2 min, live</td><td class="alt">1 to 5 min, sub second on sensors</td><td class="win">Sensors for signal control</td></tr>
+          <tr><td class="dim">Deploy time</td><td class="rmi">4 to 8 weeks with a partner</td><td class="alt">6 to 12 weeks, 6 to 24 months on sensors</td><td class="win">RMI by a wide margin</td></tr>
+          <tr><td class="dim">Cost shape</td><td class="rmi">Subscription, scales with km</td><td class="alt">Subscription / heavy CAPEX</td><td class="win">RMI at par or cheaper at scale</td></tr>
+          <tr><td class="dim">Best for</td><td class="rmi">Network planning + live ops</td><td class="alt">Freight / signal control / legal counts</td><td class="win">Hybrid for most agencies</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="body rv rv-d2" style="margin-top:26px">The short version: for most planning, analytics and operations on consumer heavy networks, RMI is the strongest option. It is <strong>not</strong> the right call for adaptive signal control, freight only corridors, or any decision that legally needs a calibrated flow count. There, sensors and fleet providers still win.</p>
+  </div>
+</section>
+
+<!-- ============ 07 LIMITS ============ -->
+<section class="sec stack-card paper" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">07</span> Limits</span>
+      <h2>What RMI can't do, yet or <em>ever.</em></h2>
+      <p class="lede">We are a Google partner. We are also honest about where the product falls short, because that honesty is what separates pilots that ship from pilots that stall. Four limits matter in practice. The rest are footnotes.</p>
+    </div>
+    <div class="limits">
+      <div class="limit rv rv-d1">
+        <h3>Sparse on quiet roads</h3>
+        <p>Rural segments and low traffic suburbs thin out, especially overnight. When the users on a segment drop below Google's privacy threshold, that segment goes dark for that interval. Invisible for most cities, real for DOTs watching rural freeways at 2am.</p>
+      </div>
+      <div class="limit rv rv-d1">
+        <h3>No commercial only view</h3>
+        <p>RMI sees the consumer fleet. Freight only corridors and private bus lanes under report. If your decision rides on how commercial vehicles behave, pair RMI with INRIX or TomTom Move, which are built on fleet GPS.</p>
+      </div>
+      <div class="limit rv rv-d2">
+        <h3>Not for signal control</h3>
+        <p>The two minute cadence is fine for dashboards, incident detection and operator awareness. It is not fine for adaptive signal control or ramp metering. Loop detectors and radar stay in the picture, and RMI works alongside them.</p>
+      </div>
+      <div class="limit rv rv-d2">
+        <h3>Raw feed only</h3>
+        <p>RMI ships exactly zero dashboards, alerts, incident correlation or stakeholder reporting. You build it, buy it, or pick a platform that ships it ready. Either way, budget four to six months for any build you take on yourself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 ACTIVATION ============ -->
+<section class="sec stack-card paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">08</span> Activation</span>
+      <h2>Three ways to get RMI into <em>production.</em></h2>
+      <p class="lede">RMI is sold through the Google Maps Platform partner network, so there are really only three sensible ways to buy it. They differ on who holds the contract and how fast you reach a working dashboard, not on the data, which is identical once it is switched on.</p>
+    </div>
+    <div class="paths">
+      <div class="path rv rv-d1">
+        <div class="p-k">Path A</div>
+        <h3>Buy RMI + activation together</h3>
+        <p>One contract with a Google partner who resells the RMI licence and ships the decision platform on top. We run this directly in India and the UAE as Lepton, and through partners elsewhere.</p>
+        <div class="speed"><b>4 to 8 weeks</b> from signature to production</div>
+      </div>
+      <div class="path rv rv-d2">
+        <div class="p-k">Path B</div>
+        <h3>Partner led with your SI</h3>
+        <p>Your systems integrator or cloud partner sells the RMI licence, and we plug in as the activation layer. This is the right path if you already have an SI and procurement underway. Same final product, just more paperwork.</p>
+        <div class="speed"><b>4 to 8 weeks</b> with an existing SI</div>
+      </div>
+      <div class="path rv rv-d3">
+        <div class="p-k">Path C</div>
+        <h3>Activate a subscription you have</h3>
+        <p>Already bought RMI from Google, with data landing in BigQuery? Connect a decision platform to your existing Pub/Sub stream and BigQuery tables. You keep your Google contract, and we add the activation layer.</p>
+        <div class="speed"><b>2 to 4 weeks</b>, the plumbing already exists</div>
+      </div>
+    </div>
+    <p class="body" style="color:var(--ink-45)">Pricing for RMI itself is set by Google and scales with network size, refresh frequency and geography. Activation pricing depends on your users, operations centres and GIS integration. Neither has public list pricing. Both are scoped per agency. We will give you a real number on a 30 minute call.</p>
+  </div>
+</section>
+
+<!-- ============ 09 FROM THE FIELD ============ -->
+<section class="sec paper">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow"><span class="num">09</span> From the field</span>
+      <h2 style="color:var(--ink)">What eight months of deployments <em>taught us.</em></h2>
+    </div>
+    <div class="notes" style="--paper-20:var(--ink-12)">
+      <div class="note rv rv-d1" style="border-top-color:var(--ink-12)">
+        <div class="n">01</div>
+        <div>
+          <h3 style="color:var(--ink)">The dashboards everyone needs look the same. <em style="color:var(--leaf)">The logic underneath doesn't.</em></h3>
+          <p style="color:var(--ink-45)">Across cities of wildly different size, the first three dashboards are nearly identical: a live network speed map, an incident timeline, and an "is this worse than yesterday" corridor view. Those package well. The alert logic and metrics underneath, which corridors, which thresholds, how alerts get routed, have to be tuned city by city. That is the work that turns a generic product into something a city uses every day.</p>
+        </div>
+      </div>
+      <div class="note rv rv-d1" style="border-top-color:var(--ink-12)">
+        <div class="n">02</div>
+        <div>
+          <h3 style="color:var(--ink)">Live adoption was <em style="color:var(--leaf)">the surprise.</em></h3>
+          <p style="color:var(--ink-45)">We expected planners to be the heaviest users. Instead, cities adopt RMI fastest for live operations, because for the first time they can see the whole network as it moves right now. That shifts the control room from reacting to anticipating. Once a room has watched the network move live for a week, nobody wants to go back.</p>
+        </div>
+      </div>
+      <div class="note rv rv-d2" style="border-top-color:var(--ink-12)">
+        <div class="n">03</div>
+        <div>
+          <h3 style="color:var(--ink)">"Before and after" is the highest value use case <em style="color:var(--leaf)">nobody talks about.</em></h3>
+          <p style="color:var(--ink-45)">Every authority has at least one signal retiming or geometry change they argued about for months. Once RMI is live, that argument settles in a week, with evidence. That single use case has paid for the deployment in three of our four enterprise contracts so far.</p>
+        </div>
+      </div>
+      <div class="note rv rv-d2" style="border-top-color:var(--ink-12)">
+        <div class="n">04</div>
+        <div>
+          <h3 style="color:var(--ink)">The biggest May 2026 unlock is <em style="color:var(--leaf)">simulation.</em></h3>
+          <p style="color:var(--ink-45)">RMI gave us what is happening and what usually happens. With the new vehicle counts and incident feeds, we can build real simulation and forecasting on the same pipeline: capacity scenarios, signal timing what ifs, incident response predictions, network wide impact studies. The layer cities have asked for since the beginning, possible the day Google shipped these feeds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /.rmi-flow -->
+</div><!-- /.rmi-split -->
+
+<!-- ============ 10 CLOSER + CTA ============ -->
+<section class="sec paper closer" id="contact">
+  <div class="cb-bg" aria-hidden="true"><div class="city-band" data-bg="1"></div></div>
+  <div class="wrap">
+    <span class="eyebrow rv"><span class="num">10</span> The shape of the next year</span>
+    <h2 class="rv rv-d1">RMI becomes <em>load bearing.</em></h2>
+    <p class="lede rv rv-d1">The most likely thing over the next twelve months is that RMI becomes infrastructure for cities and DOTs, the way Google Maps became infrastructure for navigation. Once an authority has watched its network move live for a quarter, paying a third party for data it never owned starts to feel dated. The teams that move first spend the year learning to ask better questions. The teams that wait spend it wondering whether to switch.</p>
+    <div class="cta-band rv rv-d2">
+      <div class="ct">
+        <h3>Activating RMI for your city or DOT?</h3>
+        <p>We will bring a working dashboard with your road network already loaded, built live on the call.</p>
+      </div>
+      <a class="btn btn-mint" href="#">Book a 30 minute demo <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec paper faq-dark">
+  <div class="cb-bg" aria-hidden="true"><div class="city-band" data-bg="1"></div></div>
+  <div class="wrap">
+    <div class="head rv">
+      <span class="eyebrow">FAQ</span>
+      <h2>Frequently asked <em>questions.</em></h2>
+    </div>
+    <div class="faq rv rv-d1">
+      <details class="q"><summary>What is Roads Management Insights (RMI)?</summary><div class="a">A Google Maps Platform product, launched on August 25, 2025, that gives public road operators access to anonymous, aggregated traffic data from Google Maps. It delivers historical travel time patterns and live speed intervals through BigQuery, Pub/Sub and the Roads Selection API.</div></details>
+      <details class="q"><summary>Who is RMI for?</summary><div class="a">Government road operators: state DOTs, city traffic departments, regional planning bodies, toll authorities and public utilities. It is not built for private fleets, logistics operators or consumer apps. Early adopters include Colorado DOT, Abertis in Spain and CERTH in Greece.</div></details>
+      <details class="q"><summary>How does RMI get its data?</summary><div class="a">It aggregates anonymous movement signals from Google Maps users driving the roads you select. The outputs are speed and travel time aggregates at the road segment level, with no personal data exposed. Google applies privacy thresholds before any data leaves the platform.</div></details>
+      <details class="q"><summary>How often does RMI data refresh?</summary><div class="a">Live speed data updates about every 2 minutes, and historical patterns update on a rolling basis. In our deployments the 2 minute cadence holds steady during peak hours, with the occasional lag on quiet rural segments.</div></details>
+      <details class="q"><summary>How is RMI delivered?</summary><div class="a">Through three channels: the Roads Selection API to define your network, BigQuery tables for historical and batch data, and Pub/Sub streams for live data. It is not a finished dashboard. Agencies build or buy a visualisation and decision layer on top.</div></details>
+      <details class="q"><summary>What's new in RMI as of May 2026?</summary><div class="a">Three experimental feeds, added in the first week of May 2026: anonymous vehicle counts per segment, harsh braking event clusters at intersection scale, and crowdsourced incident reports from Maps users. All three are flagged experimental, so the schemas may shift before general availability.</div></details>
+      <details class="q"><summary>Can RMI vehicle counts replace inductive loop detectors?</summary><div class="a">For planning, capacity studies and signal timing analysis, RMI counts can replace most loop detector deployments. For signal control loops, tolling enforcement and legally required calibrated flow measurement, you still need sensors. In practice the answer is a hybrid.</div></details>
+      <details class="q"><summary>What are harsh braking events used for?</summary><div class="a">The clusters surface intersections where drivers keep slamming on the brakes, which is a strong proxy for road design risk. Cities use them to fix safety problems early, before the matching crashes show up in police data. It is the first safety signal at this level of detail that needs nothing installed.</div></details>
+      <details class="q"><summary>Are user reported incidents reliable enough for operations?</summary><div class="a">Recall is far higher than camera based detection, because the user network is millions of times denser. Precision needs a little validation, and most platforms cross check against the speed feed. We have found the combined signal more useful than cameras alone within the first two weeks of any deployment.</div></details>
+      <details class="q"><summary>How much does RMI cost?</summary><div class="a">Google has not published list pricing. It is scoped per agency based on network size, refresh frequency and data volume, and negotiated through Google Maps Platform partners. As a partner and reseller of fifteen years in India and the UAE, Lepton can give you a scoped quote on request.</div></details>
+      <details class="q"><summary>Is RMI available in my country?</summary><div class="a">It is available globally wherever Google Maps has consumer movement data, which covers most of North America, Europe, the Middle East and the major Asian markets. Density varies by region, and urban areas perform strongest. In India and the UAE, Lepton sells RMI directly as an authorised reseller.</div></details>
+      <details class="q"><summary>RMI vs INRIX vs TomTom Move: what is the real difference?</summary><div class="a">RMI uses Google Maps consumer movement data, with deep coverage on consumer heavy corridors and a refresh of about 2 minutes. INRIX and TomTom Move use fleet, GPS and probe data, which is often stronger on freight only routes. RMI is usually more cost effective for networks over 5,000 km.</div></details>
+      <details class="q"><summary>Can RMI replace traffic sensors entirely?</summary><div class="a">For most planning and corridor analytics, RMI can replace or sharply reduce how much you depend on sensors. For signal control, tolling and legally required flow measurement, you still need them.</div></details>
+      <details class="q"><summary>We already bought RMI from Google. How do we actually use it?</summary><div class="a">With an active subscription, the fastest path to value is activation. TraffiCure plugs into your existing BigQuery project and Pub/Sub streams and ships ready made dashboards, alerting and incident workflows in 2 to 4 weeks. You keep your Google contract, and we add the activation layer.</div></details>
+      <details class="q"><summary>Is RMI data GDPR compliant?</summary><div class="a">RMI outputs contain no personally identifiable information. All data is aggregated at the road segment level, with privacy thresholds applied by Google. The product is designed to meet GDPR, India's DPDP Act and comparable rules. Agencies stay the data controllers for downstream use, and Google is the processor.</div></details>
+      <details class="q"><summary>How long does end to end RMI deployment take?</summary><div class="a">Core onboarding, meaning the contract, the Roads Selection API and your first BigQuery data, usually takes 2 to 4 weeks with a partner. Full activation with a decision platform like TraffiCure adds another 2 to 4 weeks, so 4 to 8 weeks in total from signature to production.</div></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="lockup">Traffi<em>Cure</em></div>
+  <div class="meta">Software only traffic intelligence, Built on Google Maps, Lepton, a Google Maps Platform partner for 15 years</div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ document.documentElement.classList.remove('anim'); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+})();
+</script>
+<script>
+/* Stacking-cards recede: as the next panel slides up over the current
+   one, scale + dim + nudge the current panel back. Desktop + motion-ok. */
+(function(){
+  var mqW = window.matchMedia('(min-width:900px)');
+  var mqR = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cards = [].slice.call(document.querySelectorAll('.stack-card'));
+  if(!cards.length) return;
+  var ticking = false;
+  function active(){ return mqW.matches && !mqR.matches; }
+  function frame(){
+    ticking = false;
+    if(!active()){ cards.forEach(function(c){ c.style.transform=''; c.style.filter=''; }); return; }
+    var vh = window.innerHeight;
+    for(var i=0;i<cards.length;i++){
+      var next = cards[i+1], p = 0;
+      if(next){
+        var nt = next.getBoundingClientRect().top;
+        p = 1 - Math.min(Math.max(nt / vh, 0), 1);   /* 0 → covered:1 */
+      }
+      var e = p<0?0:p>1?1:p;
+      var scale = 1 - 0.055 * e;
+      var ty    = -24 * e;
+      cards[i].style.transform = 'translateY(' + ty + 'px) scale(' + scale + ')';
+      cards[i].style.filter    = 'brightness(' + (1 - 0.5 * e) + ')';
+    }
+  }
+  function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  if(mqW.addEventListener){ mqW.addEventListener('change', onScroll); mqR.addEventListener('change', onScroll); }
+  frame();
+})();
+</script>
+<!-- city-bands engine (inlined, no external file) -->
+<script>
+(function () {
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FAST=0.16, MED=0.045;     /* scroll-speed thresholds for the trail */
+  var FRONT=0.06; var SEA_STEP=3;   /* sea dot sparseness (higher = fewer) */               /* width of the ignition front (rank units) */
+  var IW=497, IH=960;           /* coordinate space (dots are normalised to this) */
+  var DOTPX=5;                  /* bake grid step, for on-screen dot sizing */
+  var C_FLOW='61,220,104',C_SLOW='255,197,61',C_JAM='255,65,54',C_DIM='46,143,95',WATER_C='60,150,235';
+  var C_SEA='135,206,250';   /* light blue - sea dots */
+  var ROADS=[[0.729,0.003,0.0,1],[0.739,0.003,0.005,1],[0.749,0.003,0.01,1],[0.79,0.003,0.03,1],[0.8,0.003,0.035,0],[0.81,0.003,0.04,0],[0.82,0.003,0.045,0],[0.83,0.003,0.051,0],[0.729,0.008,0.005,1],[0.739,0.008,0.005,1],[0.749,0.008,0.01,1],[0.76,0.008,0.015,1],[0.77,0.008,0.02,1],[0.78,0.008,0.025,1],[0.79,0.008,0.03,0],[0.8,0.008,0.035,0],[0.719,0.013,0.01,1],[0.729,0.013,0.01,1],[0.739,0.013,0.01,2],[0.749,0.013,0.01,2],[0.76,0.013,0.015,1],[0.77,0.013,0.02,1],[0.78,0.013,0.025,1],[0.79,0.013,0.03,0],[0.8,0.013,0.035,0],[0.81,0.013,0.04,0],[0.82,0.013,0.045,0],[0.619,0.018,0.091,0],[0.719,0.018,0.015,1],[0.729,0.018,0.015,2],[0.749,0.018,0.015,2],[0.76,0.018,0.015,1],[0.77,0.018,0.02,1],[0.78,0.018,0.025,1],[0.82,0.018,0.045,0],[0.619,0.023,0.086,0],[0.719,0.023,0.02,1],[0.729,0.023,0.02,2],[0.77,0.023,0.02,1],[0.78,0.023,0.025,1],[0.83,0.023,0.051,0],[0.84,0.023,0.056,0],[0.85,0.023,0.061,0],[0.86,0.023,0.066,0],[0.87,0.023,0.071,0],[0.88,0.023,0.076,0],[0.89,0.023,0.081,0],[0.619,0.029,0.081,0],[0.729,0.029,0.025,1],[0.89,0.029,0.081,0],[0.9,0.029,0.086,0],[0.91,0.029,0.091,0],[0.619,0.034,0.081,0],[0.629,0.034,0.076,0],[0.639,0.034,0.071,0],[0.649,0.034,0.066,0],[0.659,0.034,0.061,0],[0.669,0.034,0.056,0],[0.679,0.034,0.051,0],[0.689,0.034,0.045,0],[0.699,0.034,0.04,0],[0.709,0.034,0.035,1],[0.719,0.034,0.03,1],[0.729,0.034,0.03,1],[0.78,0.034,0.162,1],[0.79,0.034,0.162,0],[0.9,0.034,0.086,0],[0.91,0.034,0.091,0],[0.921,0.034,0.096,0],[0.931,0.034,0.101,0],[0.941,0.034,0.106,0],[0.659,0.039,0.061,0],[0.669,0.039,0.056,0],[0.719,0.039,0.035,1],[0.729,0.039,0.035,1],[0.79,0.039,0.157,0],[0.8,0.039,0.157,0],[0.9,0.039,0.091,0],[0.91,0.039,0.091,0],[0.941,0.039,0.106,0],[0.951,0.039,0.111,0],[0.961,0.039,0.116,0],[0.659,0.044,0.061,0],[0.719,0.044,0.04,1],[0.729,0.044,0.04,1],[0.8,0.044,0.152,0],[0.9,0.044,0.096,0],[0.961,0.044,0.116,0],[0.971,0.044,0.121,0],[0.981,0.044,0.126,0],[0.991,0.044,0.131,1],[0.649,0.049,0.066,0],[0.659,0.049,0.066,0],[0.719,0.049,0.045,1],[0.729,0.049,0.045,1],[0.8,0.049,0.146,0],[0.84,0.049,0.126,0],[0.85,0.049,0.121,0],[0.86,0.049,0.116,0],[0.87,0.049,0.111,0],[0.88,0.049,0.106,0],[0.89,0.049,0.101,0],[0.9,0.049,0.101,0],[0.991,0.049,0.131,0],[0.649,0.055,0.071,0],[0.659,0.055,0.071,0],[0.669,0.055,0.071,0],[0.679,0.055,0.066,0],[0.689,0.055,0.061,0],[0.699,0.055,0.056,0],[0.709,0.055,0.051,0],[0.719,0.055,0.051,0],[0.729,0.055,0.051,0],[0.739,0.055,0.051,1],[0.749,0.055,0.056,1],[0.77,0.055,0.162,1],[0.78,0.055,0.157,0],[0.79,0.055,0.152,0],[0.8,0.055,0.146,0],[0.81,0.055,0.141,0],[0.82,0.055,0.136,0],[0.83,0.055,0.131,0],[0.84,0.055,0.126,0],[0.85,0.055,0.121,0],[0.86,0.055,0.116,0],[0.87,0.055,0.111,0],[0.9,0.055,0.106,0],[0.91,0.055,0.106,0],[0.649,0.06,0.076,0],[0.719,0.06,0.056,0],[0.729,0.06,0.056,0],[0.77,0.06,0.162,0],[0.78,0.06,0.157,0],[0.8,0.06,0.146,0],[0.81,0.06,0.141,0],[0.9,0.06,0.111,0],[0.91,0.06,0.111,0],[0.649,0.065,0.081,0],[0.719,0.065,0.061,0],[0.8,0.065,0.146,0],[0.91,0.065,0.116,0],[0.921,0.065,0.116,0],[0.639,0.07,0.086,0],[0.649,0.07,0.086,0],[0.719,0.07,0.066,0],[0.8,0.07,0.152,0],[0.81,0.07,0.152,0],[0.921,0.07,0.121,0],[0.931,0.07,0.121,0],[0.639,0.076,0.091,0],[0.649,0.076,0.091,0],[0.719,0.076,0.071,0],[0.8,0.076,0.157,0],[0.81,0.076,0.157,0],[0.921,0.076,0.126,0],[0.931,0.076,0.126,0],[0.609,0.081,0.106,0],[0.619,0.081,0.101,0],[0.629,0.081,0.096,0],[0.639,0.081,0.096,0],[0.719,0.081,0.076,0],[0.8,0.081,0.162,0],[0.921,0.081,0.131,0],[0.931,0.081,0.131,0],[0.589,0.086,0.116,0],[0.599,0.086,0.111,0],[0.609,0.086,0.106,0],[0.619,0.086,0.101,0],[0.629,0.086,0.101,0],[0.639,0.086,0.101,0],[0.719,0.086,0.081,0],[0.8,0.086,0.167,0],[0.921,0.086,0.136,0],[0.578,0.091,0.121,0],[0.589,0.091,0.116,0],[0.639,0.091,0.106,0],[0.719,0.091,0.086,0],[0.8,0.091,0.172,0],[0.921,0.091,0.141,0],[0.931,0.091,0.141,0],[0.941,0.091,0.146,0],[0.951,0.091,0.152,0],[0.961,0.091,0.157,0],[0.971,0.091,0.162,0],[0.589,0.096,0.121,0],[0.639,0.096,0.111,0],[0.719,0.096,0.091,0],[0.8,0.096,0.177,0],[0.921,0.096,0.146,0],[0.931,0.096,0.146,0],[0.941,0.096,0.146,0],[0.589,0.102,0.126,0],[0.639,0.102,0.116,0],[0.719,0.102,0.096,0],[0.8,0.102,0.182,0],[0.589,0.107,0.131,0],[0.639,0.107,0.121,0],[0.719,0.107,0.101,0],[0.8,0.107,0.187,0],[0.589,0.112,0.136,0],[0.599,0.112,0.136,0],[0.639,0.112,0.126,0],[0.719,0.112,0.106,0],[0.8,0.112,0.192,0],[0.589,0.117,0.141,0],[0.599,0.117,0.141,0],[0.639,0.117,0.131,0],[0.649,0.117,0.131,0],[0.659,0.117,0.136,0],[0.669,0.117,0.131,0],[0.679,0.117,0.126,0],[0.689,0.117,0.121,0],[0.699,0.117,0.116,0],[0.709,0.117,0.111,0],[0.719,0.117,0.111,0],[0.8,0.117,0.197,0],[0.589,0.122,0.146,0],[0.599,0.122,0.146,0],[0.639,0.122,0.136,0],[0.649,0.122,0.136,0],[0.659,0.122,0.136,0],[0.669,0.122,0.131,0],[0.679,0.122,0.126,0],[0.689,0.122,0.121,0],[0.699,0.122,0.116,0],[0.709,0.122,0.116,0],[0.719,0.122,0.116,0],[0.8,0.122,0.202,0],[0.589,0.128,0.152,0],[0.599,0.128,0.152,0],[0.639,0.128,0.141,0],[0.649,0.128,0.141,0],[0.719,0.128,0.121,0],[0.8,0.128,0.207,0],[0.589,0.133,0.157,0],[0.599,0.133,0.157,0],[0.639,0.133,0.146,0],[0.649,0.133,0.146,0],[0.719,0.133,0.126,0],[0.8,0.133,0.212,0],[0.589,0.138,0.162,0],[0.599,0.138,0.162,0],[0.639,0.138,0.152,0],[0.649,0.138,0.152,0],[0.8,0.138,0.217,0],[0.589,0.143,0.167,0],[0.599,0.143,0.167,0],[0.639,0.143,0.157,0],[0.649,0.143,0.157,0],[0.719,0.143,0.253,0],[0.8,0.143,0.222,0],[0.589,0.148,0.172,0],[0.639,0.148,0.162,0],[0.649,0.148,0.162,0],[0.719,0.148,0.247,0],[0.8,0.148,0.227,0],[0.578,0.154,0.177,0],[0.589,0.154,0.177,0],[0.639,0.154,0.167,0],[0.649,0.154,0.167,0],[0.709,0.154,0.242,0],[0.719,0.154,0.242,0],[0.8,0.154,0.232,0],[0.578,0.159,0.182,0],[0.589,0.159,0.182,0],[0.639,0.159,0.172,1],[0.649,0.159,0.172,1],[0.709,0.159,0.237,0],[0.719,0.159,0.237,0],[0.8,0.159,0.237,0],[0.589,0.164,0.187,0],[0.639,0.164,0.177,1],[0.649,0.164,0.177,1],[0.709,0.164,0.232,0],[0.719,0.164,0.232,0],[0.8,0.164,0.242,0],[0.589,0.169,0.192,0],[0.599,0.169,0.192,0],[0.639,0.169,0.182,1],[0.649,0.169,0.182,1],[0.709,0.169,0.227,0],[0.719,0.169,0.227,0],[0.79,0.169,0.247,0],[0.8,0.169,0.247,0],[0.599,0.174,0.197,0],[0.609,0.174,0.197,0],[0.639,0.174,0.187,1],[0.709,0.174,0.222,0],[0.719,0.174,0.227,0],[0.8,0.174,0.253,0],[0.609,0.18,0.202,0],[0.619,0.18,0.197,0],[0.629,0.18,0.192,1],[0.639,0.18,0.192,1],[0.649,0.18,0.192,0],[0.659,0.18,0.197,0],[0.669,0.18,0.202,0],[0.679,0.18,0.207,0],[0.689,0.18,0.212,0],[0.699,0.18,0.217,0],[0.709,0.18,0.222,0],[0.719,0.18,0.227,0],[0.8,0.18,0.258,0],[0.599,0.185,0.207,0],[0.609,0.185,0.202,0],[0.619,0.185,0.197,0],[0.629,0.185,0.197,0],[0.639,0.185,0.197,0],[0.719,0.185,0.227,0],[0.79,0.185,0.263,0],[0.8,0.185,0.263,0],[0.991,0.185,0.409,0],[0.589,0.19,0.212,0],[0.599,0.19,0.207,0],[0.609,0.19,0.202,0],[0.719,0.19,0.232,0],[0.729,0.19,0.232,0],[0.79,0.19,0.268,0],[0.8,0.19,0.268,0],[0.991,0.19,0.404,0],[0.589,0.195,0.212,0],[0.719,0.195,0.237,0],[0.8,0.195,0.273,0],[0.81,0.195,0.273,0],[0.981,0.195,0.399,0],[0.991,0.195,0.399,0],[0.578,0.201,0.217,0],[0.589,0.201,0.217,0],[0.719,0.201,0.242,0],[0.729,0.201,0.242,0],[0.749,0.201,0.253,0],[0.76,0.201,0.258,0],[0.971,0.201,0.394,0],[0.981,0.201,0.394,0],[0.578,0.206,0.222,0],[0.589,0.206,0.222,0],[0.719,0.206,0.247,0],[0.729,0.206,0.247,0],[0.739,0.206,0.247,0],[0.749,0.206,0.253,0],[0.82,0.206,0.338,0],[0.961,0.206,0.389,0],[0.971,0.206,0.389,0],[0.578,0.211,0.227,0],[0.719,0.211,0.253,0],[0.729,0.211,0.253,0],[0.739,0.211,0.253,0],[0.82,0.211,0.333,0],[0.83,0.211,0.333,0],[0.961,0.211,0.384,0],[0.568,0.216,0.232,0],[0.578,0.216,0.232,0],[0.719,0.216,0.258,0],[0.729,0.216,0.258,0],[0.83,0.216,0.328,0],[0.84,0.216,0.328,1],[0.88,0.216,0.343,2],[0.89,0.216,0.348,2],[0.9,0.216,0.354,2],[0.91,0.216,0.359,1],[0.921,0.216,0.364,1],[0.951,0.216,0.379,0],[0.961,0.216,0.384,0],[0.991,0.216,0.399,0],[0.568,0.221,0.237,0],[0.578,0.221,0.237,0],[0.719,0.221,0.263,0],[0.729,0.221,0.263,0],[0.84,0.221,0.323,1],[0.86,0.221,0.333,1],[0.87,0.221,0.338,2],[0.88,0.221,0.343,2],[0.89,0.221,0.348,2],[0.9,0.221,0.354,1],[0.91,0.221,0.359,1],[0.921,0.221,0.364,1],[0.931,0.221,0.369,1],[0.941,0.221,0.374,0],[0.971,0.221,0.389,0],[0.981,0.221,0.394,0],[0.991,0.221,0.399,0],[0.568,0.227,0.242,0],[0.578,0.227,0.242,0],[0.719,0.227,0.268,0],[0.729,0.227,0.268,0],[0.83,0.227,0.318,0],[0.84,0.227,0.323,1],[0.85,0.227,0.328,1],[0.86,0.227,0.333,1],[0.87,0.227,0.338,1],[0.88,0.227,0.343,1],[0.931,0.227,0.369,1],[0.941,0.227,0.374,1],[0.951,0.227,0.379,0],[0.961,0.227,0.384,0],[0.971,0.227,0.389,0],[0.981,0.227,0.394,0],[0.558,0.232,0.247,0],[0.568,0.232,0.247,0],[0.729,0.232,0.273,0],[0.739,0.232,0.273,0],[0.749,0.232,0.278,0],[0.76,0.232,0.283,0],[0.77,0.232,0.288,0],[0.78,0.232,0.293,0],[0.79,0.232,0.298,0],[0.8,0.232,0.303,0],[0.81,0.232,0.308,0],[0.82,0.232,0.313,0],[0.951,0.232,0.379,0],[0.961,0.232,0.384,0],[0.971,0.232,0.389,0],[0.558,0.237,0.253,0],[0.568,0.237,0.253,0],[0.729,0.237,0.278,0],[0.739,0.237,0.278,0],[0.76,0.237,0.283,0],[0.77,0.237,0.288,0],[0.78,0.237,0.293,0],[0.951,0.237,0.384,1],[0.961,0.237,0.384,1],[0.558,0.242,0.258,0],[0.739,0.242,0.283,0],[0.77,0.242,0.288,0],[0.78,0.242,0.293,0],[0.951,0.242,0.389,1],[0.961,0.242,0.389,1],[0.739,0.247,0.288,0],[0.749,0.247,0.288,0],[0.78,0.247,0.293,0],[0.79,0.247,0.298,0],[0.951,0.247,0.394,1],[0.729,0.253,0.293,0],[0.739,0.253,0.293,0],[0.749,0.253,0.293,0],[0.78,0.253,0.298,0],[0.79,0.253,0.298,1],[0.941,0.253,0.399,1],[0.951,0.253,0.399,1],[0.729,0.258,0.298,0],[0.739,0.258,0.298,0],[0.749,0.258,0.298,0],[0.76,0.258,0.298,0],[0.79,0.258,0.303,1],[0.931,0.258,0.404,1],[0.941,0.258,0.404,1],[0.729,0.263,0.303,0],[0.739,0.263,0.303,0],[0.749,0.263,0.303,0],[0.76,0.263,0.303,0],[0.79,0.263,0.308,1],[0.8,0.263,0.308,1],[0.931,0.263,0.409,1],[0.941,0.263,0.409,1],[0.991,0.263,0.455,1],[0.729,0.268,0.308,0],[0.739,0.268,0.308,0],[0.76,0.268,0.308,1],[0.79,0.268,0.313,1],[0.8,0.268,0.313,1],[0.921,0.268,0.414,0],[0.931,0.268,0.414,1],[0.981,0.268,0.449,1],[0.991,0.268,0.455,1],[0.729,0.273,0.313,1],[0.76,0.273,0.313,1],[0.79,0.273,0.318,1],[0.8,0.273,0.318,1],[0.921,0.273,0.419,0],[0.931,0.273,0.419,0],[0.971,0.273,0.444,1],[0.981,0.273,0.449,1],[0.729,0.279,0.318,1],[0.76,0.279,0.318,1],[0.8,0.279,0.323,1],[0.921,0.279,0.424,0],[0.931,0.279,0.424,0],[0.961,0.279,0.439,1],[0.971,0.279,0.444,1],[0.729,0.284,0.323,1],[0.76,0.284,0.323,1],[0.79,0.284,0.328,1],[0.8,0.284,0.328,1],[0.91,0.284,0.429,0],[0.921,0.284,0.429,0],[0.941,0.284,0.429,0],[0.951,0.284,0.434,0],[0.961,0.284,0.439,1],[0.729,0.289,0.328,1],[0.76,0.289,0.328,2],[0.79,0.289,0.333,1],[0.8,0.289,0.333,1],[0.91,0.289,0.434,0],[0.921,0.289,0.434,0],[0.931,0.289,0.434,0],[0.941,0.289,0.434,0],[0.729,0.294,0.333,2],[0.76,0.294,0.333,2],[0.8,0.294,0.338,1],[0.91,0.294,0.439,0],[0.921,0.294,0.439,0],[0.931,0.294,0.439,0],[0.729,0.299,0.338,2],[0.76,0.299,0.338,2],[0.79,0.299,0.343,1],[0.8,0.299,0.343,1],[0.921,0.299,0.444,0],[0.719,0.305,0.343,2],[0.729,0.305,0.343,2],[0.749,0.305,0.343,2],[0.79,0.305,0.348,1],[0.8,0.305,0.348,1],[0.9,0.305,0.561,0],[0.719,0.31,0.348,2],[0.729,0.31,0.348,2],[0.749,0.31,0.348,2],[0.76,0.31,0.348,2],[0.79,0.31,0.354,1],[0.9,0.31,0.556,0],[0.709,0.315,0.354,1],[0.719,0.315,0.354,2],[0.749,0.315,0.354,2],[0.76,0.315,0.354,2],[0.79,0.315,0.359,1],[0.88,0.315,0.551,0],[0.89,0.315,0.551,0],[0.9,0.315,0.556,0],[0.91,0.315,0.561,0],[0.921,0.315,0.566,0],[0.709,0.32,0.359,1],[0.749,0.32,0.359,2],[0.78,0.32,0.364,2],[0.79,0.32,0.364,1],[0.87,0.32,0.545,0],[0.88,0.32,0.545,0],[0.89,0.32,0.551,0],[0.9,0.32,0.556,0],[0.921,0.32,0.566,0],[0.699,0.326,0.364,1],[0.709,0.326,0.364,1],[0.719,0.326,0.364,2],[0.729,0.326,0.369,2],[0.739,0.326,0.364,2],[0.749,0.326,0.364,2],[0.78,0.326,0.369,2],[0.79,0.326,0.369,1],[0.87,0.326,0.54,0],[0.88,0.326,0.545,0],[0.89,0.326,0.551,0],[0.9,0.326,0.556,0],[0.921,0.326,0.571,0],[0.709,0.331,0.369,1],[0.729,0.331,0.369,2],[0.739,0.331,0.369,2],[0.749,0.331,0.369,2],[0.78,0.331,0.374,2],[0.85,0.331,0.535,0],[0.86,0.331,0.535,0],[0.87,0.331,0.54,0],[0.89,0.331,0.551,0],[0.9,0.331,0.556,0],[0.921,0.331,0.576,0],[0.931,0.331,0.576,0],[0.689,0.336,0.379,1],[0.699,0.336,0.374,1],[0.729,0.336,0.374,2],[0.739,0.336,0.374,2],[0.749,0.336,0.374,2],[0.76,0.336,0.374,2],[0.78,0.336,0.379,2],[0.85,0.336,0.53,0],[0.86,0.336,0.535,0],[0.89,0.336,0.556,0],[0.921,0.336,0.581,0],[0.931,0.336,0.581,0],[0.689,0.341,0.379,1],[0.699,0.341,0.379,1],[0.719,0.341,0.379,1],[0.729,0.341,0.379,1],[0.749,0.341,0.379,2],[0.76,0.341,0.379,2],[0.77,0.341,0.379,2],[0.78,0.341,0.384,2],[0.84,0.341,0.525,0],[0.85,0.341,0.53,0],[0.89,0.341,0.556,0],[0.921,0.341,0.581,0],[0.931,0.341,0.581,0],[0.679,0.346,0.384,1],[0.689,0.346,0.384,1],[0.719,0.346,0.384,1],[0.729,0.346,0.384,1],[0.83,0.346,0.52,0],[0.84,0.346,0.525,0],[0.89,0.346,0.551,0],[0.921,0.346,0.576,0],[0.931,0.346,0.576,0],[0.669,0.352,0.389,0],[0.679,0.352,0.389,1],[0.709,0.352,0.389,1],[0.719,0.352,0.389,1],[0.76,0.352,0.49,2],[0.77,0.352,0.49,2],[0.78,0.352,0.495,2],[0.82,0.352,0.515,1],[0.83,0.352,0.52,0],[0.88,0.352,0.545,0],[0.89,0.352,0.551,0],[0.921,0.352,0.571,0],[0.931,0.352,0.571,0],[0.538,0.357,0.601,1],[0.669,0.357,0.394,0],[0.679,0.357,0.394,1],[0.709,0.357,0.394,1],[0.749,0.357,0.485,1],[0.76,0.357,0.485,1],[0.79,0.357,0.5,1],[0.8,0.357,0.505,1],[0.81,0.357,0.51,1],[0.82,0.357,0.515,1],[0.83,0.357,0.52,0],[0.87,0.357,0.54,0],[0.88,0.357,0.545,0],[0.921,0.357,0.566,0],[0.931,0.357,0.571,0],[0.538,0.362,0.596,1],[0.659,0.362,0.399,0],[0.699,0.362,0.399,1],[0.709,0.362,0.399,1],[0.749,0.362,0.48,1],[0.76,0.362,0.48,1],[0.8,0.362,0.505,1],[0.81,0.362,0.51,1],[0.82,0.362,0.515,0],[0.86,0.362,0.535,0],[0.87,0.362,0.54,0],[0.91,0.362,0.561,0],[0.921,0.362,0.566,0],[0.931,0.362,0.571,0],[0.951,0.362,1.0,0],[0.961,0.362,1.0,0],[0.538,0.367,0.591,1],[0.548,0.367,0.591,1],[0.649,0.367,0.404,0],[0.659,0.367,0.404,0],[0.699,0.367,0.404,1],[0.739,0.367,0.475,1],[0.749,0.367,0.475,1],[0.8,0.367,0.51,1],[0.81,0.367,0.51,1],[0.82,0.367,0.515,0],[0.83,0.367,0.52,0],[0.85,0.367,0.53,0],[0.86,0.367,0.535,0],[0.87,0.367,0.54,0],[0.9,0.367,0.556,0],[0.91,0.367,0.561,0],[0.921,0.367,0.566,0],[0.951,0.367,1.0,0],[0.961,0.367,1.0,0],[0.971,0.367,1.0,0],[0.538,0.372,0.586,1],[0.548,0.372,0.586,1],[0.639,0.372,0.409,0],[0.649,0.372,0.409,0],[0.699,0.372,0.409,1],[0.729,0.372,0.47,1],[0.739,0.372,0.47,1],[0.8,0.372,0.515,1],[0.81,0.372,0.515,0],[0.82,0.372,0.515,0],[0.83,0.372,0.52,0],[0.84,0.372,0.525,0],[0.85,0.372,0.53,0],[0.89,0.372,0.551,0],[0.9,0.372,0.556,0],[0.91,0.372,0.561,0],[0.961,0.372,1.0,0],[0.971,0.372,1.0,0],[0.981,0.372,1.0,0],[0.991,0.372,1.0,0],[0.538,0.378,0.581,1],[0.548,0.378,0.581,1],[0.629,0.378,0.414,0],[0.639,0.378,0.414,0],[0.689,0.378,0.414,1],[0.699,0.378,0.414,1],[0.729,0.378,0.465,1],[0.79,0.378,0.52,1],[0.8,0.378,0.52,0],[0.83,0.378,0.52,0],[0.84,0.378,0.525,0],[0.85,0.378,0.53,0],[0.88,0.378,0.545,0],[0.89,0.378,0.551,0],[0.9,0.378,0.556,0],[0.538,0.383,0.576,0],[0.609,0.383,0.424,0],[0.619,0.383,0.419,0],[0.639,0.383,0.419,0],[0.649,0.383,0.419,0],[0.679,0.383,0.419,0],[0.689,0.383,0.419,0],[0.719,0.383,0.46,1],[0.729,0.383,0.46,1],[0.78,0.383,0.525,1],[0.79,0.383,0.525,0],[0.83,0.383,0.525,0],[0.84,0.383,0.525,0],[0.85,0.383,0.53,0],[0.86,0.383,0.535,0],[0.87,0.383,0.54,0],[0.88,0.383,0.545,0],[0.89,0.383,0.551,0],[0.538,0.388,0.571,0],[0.609,0.388,0.424,1],[0.649,0.388,0.424,0],[0.679,0.388,0.424,0],[0.689,0.388,0.424,0],[0.709,0.388,0.455,1],[0.719,0.388,0.455,1],[0.77,0.388,0.53,1],[0.78,0.388,0.53,0],[0.83,0.388,0.53,0],[0.86,0.388,0.535,0],[0.87,0.388,0.54,0],[0.88,0.388,0.545,0],[0.528,0.393,0.566,0],[0.538,0.393,0.566,0],[0.578,0.393,0.53,1],[0.589,0.393,0.53,1],[0.649,0.393,0.429,0],[0.659,0.393,0.429,0],[0.669,0.393,0.429,0],[0.679,0.393,0.429,0],[0.709,0.393,0.449,1],[0.719,0.393,0.455,1],[0.77,0.393,0.535,0],[0.78,0.393,0.535,0],[0.87,0.393,0.54,0],[0.528,0.398,0.561,0],[0.568,0.398,0.525,1],[0.578,0.398,0.525,1],[0.659,0.398,0.434,0],[0.669,0.398,0.434,0],[0.679,0.398,0.434,0],[0.699,0.398,0.444,0],[0.76,0.398,0.54,0],[0.77,0.398,0.54,0],[0.81,0.398,0.606,0],[0.82,0.398,0.606,0],[0.86,0.398,0.545,0],[0.87,0.398,0.545,0],[0.518,0.404,0.556,0],[0.528,0.404,0.556,0],[0.558,0.404,0.52,1],[0.568,0.404,0.52,1],[0.659,0.404,0.439,0],[0.669,0.404,0.439,0],[0.679,0.404,0.439,0],[0.689,0.404,0.439,0],[0.699,0.404,0.444,0],[0.76,0.404,0.545,0],[0.81,0.404,0.601,0],[0.82,0.404,0.601,0],[0.86,0.404,0.551,0],[0.87,0.404,0.551,0],[0.518,0.409,0.551,0],[0.528,0.409,0.551,0],[0.558,0.409,0.515,1],[0.659,0.409,0.444,0],[0.669,0.409,0.444,0],[0.679,0.409,0.444,0],[0.689,0.409,0.444,0],[0.699,0.409,0.444,0],[0.749,0.409,0.551,0],[0.76,0.409,0.551,0],[0.8,0.409,0.596,0],[0.81,0.409,0.596,0],[0.86,0.409,0.556,0],[0.87,0.409,0.556,0],[0.518,0.414,0.545,0],[0.548,0.414,0.51,0],[0.558,0.414,0.51,1],[0.659,0.414,0.449,1],[0.679,0.414,0.449,0],[0.689,0.414,0.449,0],[0.749,0.414,0.556,0],[0.8,0.414,0.591,0],[0.81,0.414,0.591,0],[0.86,0.414,0.561,0],[0.87,0.414,0.561,0],[0.508,0.419,0.54,0],[0.518,0.419,0.54,0],[0.538,0.419,0.51,0],[0.548,0.419,0.505,0],[0.599,0.419,0.48,1],[0.609,0.419,0.475,1],[0.649,0.419,0.455,1],[0.659,0.419,0.455,1],[0.679,0.419,0.455,1],[0.709,0.419,0.576,0],[0.719,0.419,0.571,0],[0.739,0.419,0.561,0],[0.749,0.419,0.561,0],[0.79,0.419,0.586,0],[0.8,0.419,0.586,0],[0.86,0.419,0.566,0],[0.87,0.419,0.566,0],[0.508,0.424,0.535,0],[0.538,0.424,0.51,0],[0.548,0.424,0.505,0],[0.558,0.424,0.5,1],[0.568,0.424,0.495,1],[0.578,0.424,0.49,1],[0.589,0.424,0.485,1],[0.599,0.424,0.48,1],[0.609,0.424,0.475,1],[0.619,0.424,0.47,1],[0.629,0.424,0.465,1],[0.639,0.424,0.46,1],[0.649,0.424,0.46,1],[0.659,0.424,0.46,1],[0.669,0.424,0.46,1],[0.709,0.424,0.576,0],[0.719,0.424,0.571,0],[0.729,0.424,0.566,0],[0.739,0.424,0.566,0],[0.749,0.424,0.566,0],[0.78,0.424,0.581,0],[0.79,0.424,0.581,0],[0.86,0.424,0.571,0],[0.87,0.424,0.571,0],[0.508,0.43,0.53,0],[0.538,0.43,0.51,0],[0.659,0.43,0.465,1],[0.669,0.43,0.465,1],[0.729,0.43,0.571,0],[0.739,0.43,0.571,0],[0.749,0.43,0.571,0],[0.78,0.43,0.576,0],[0.79,0.43,0.576,0],[0.86,0.43,0.576,0],[0.87,0.43,0.576,0],[0.498,0.435,0.53,0],[0.508,0.435,0.525,0],[0.528,0.435,0.515,0],[0.538,0.435,0.515,0],[0.659,0.435,0.47,1],[0.669,0.435,0.47,1],[0.729,0.435,0.566,0],[0.739,0.435,0.566,0],[0.749,0.435,0.571,0],[0.76,0.435,0.571,0],[0.77,0.435,0.571,0],[0.78,0.435,0.571,0],[0.86,0.435,0.581,0],[0.498,0.44,0.53,0],[0.518,0.44,0.52,0],[0.528,0.44,0.52,0],[0.649,0.44,0.475,1],[0.659,0.44,0.475,1],[0.719,0.44,0.561,0],[0.729,0.44,0.561,0],[0.76,0.44,0.566,0],[0.77,0.44,0.566,0],[0.78,0.44,0.566,0],[0.86,0.44,0.586,0],[0.498,0.445,0.535,0],[0.518,0.445,0.525,0],[0.528,0.445,0.525,0],[0.649,0.445,0.48,2],[0.659,0.445,0.48,1],[0.669,0.445,0.48,1],[0.719,0.445,0.556,0],[0.729,0.445,0.556,0],[0.76,0.445,0.561,0],[0.77,0.445,0.561,0],[0.78,0.445,0.566,0],[0.79,0.445,0.571,0],[0.86,0.445,0.591,0],[0.488,0.451,0.54,0],[0.498,0.451,0.54,0],[0.518,0.451,0.53,0],[0.528,0.451,0.53,0],[0.639,0.451,0.485,2],[0.649,0.451,0.485,2],[0.659,0.451,0.485,1],[0.719,0.451,0.551,0],[0.76,0.451,0.556,0],[0.79,0.451,0.571,0],[0.8,0.451,0.576,0],[0.81,0.451,0.581,0],[0.82,0.451,0.586,0],[0.86,0.451,0.596,0],[0.498,0.456,0.545,0],[0.528,0.456,0.535,0],[0.639,0.456,0.49,2],[0.659,0.456,0.49,1],[0.709,0.456,0.545,0],[0.719,0.456,0.545,0],[0.749,0.456,0.551,0],[0.76,0.456,0.556,0],[0.79,0.456,0.576,0],[0.8,0.456,0.576,0],[0.81,0.456,0.581,0],[0.82,0.456,0.586,0],[0.83,0.456,0.591,0],[0.84,0.456,0.596,0],[0.85,0.456,0.601,0],[0.86,0.456,0.601,0],[0.498,0.461,0.551,0],[0.538,0.461,0.54,0],[0.629,0.461,0.495,2],[0.659,0.461,0.495,1],[0.719,0.461,0.54,0],[0.739,0.461,0.545,0],[0.79,0.461,0.581,0],[0.8,0.461,0.581,0],[0.83,0.461,0.591,0],[0.84,0.461,0.596,0],[0.85,0.461,0.601,0],[0.86,0.461,0.606,0],[0.498,0.466,0.556,0],[0.528,0.466,0.545,0],[0.538,0.466,0.545,0],[0.619,0.466,0.5,2],[0.629,0.466,0.5,2],[0.659,0.466,0.5,1],[0.709,0.466,0.535,0],[0.719,0.466,0.535,0],[0.729,0.466,0.54,0],[0.739,0.466,0.545,0],[0.78,0.466,0.586,0],[0.79,0.466,0.586,0],[0.85,0.466,0.601,0],[0.86,0.466,0.606,0],[0.518,0.471,0.551,0],[0.528,0.471,0.551,0],[0.538,0.471,0.551,0],[0.619,0.471,0.505,2],[0.659,0.471,0.505,1],[0.709,0.471,0.53,0],[0.719,0.471,0.535,0],[0.729,0.471,0.54,0],[0.739,0.471,0.545,0],[0.78,0.471,0.591,0],[0.79,0.471,0.591,0],[0.85,0.471,0.606,0],[0.86,0.471,0.606,0],[0.508,0.477,0.556,0],[0.518,0.477,0.556,0],[0.528,0.477,0.556,0],[0.538,0.477,0.556,0],[0.548,0.477,0.556,0],[0.609,0.477,0.51,2],[0.619,0.477,0.51,2],[0.659,0.477,0.51,1],[0.669,0.477,0.51,0],[0.679,0.477,0.515,0],[0.689,0.477,0.52,0],[0.699,0.477,0.525,0],[0.709,0.477,0.53,0],[0.719,0.477,0.535,0],[0.729,0.477,0.54,0],[0.78,0.477,0.596,0],[0.79,0.477,0.596,0],[0.84,0.477,0.611,0],[0.85,0.477,0.611,0],[0.86,0.477,0.611,1],[0.508,0.482,0.561,0],[0.518,0.482,0.561,0],[0.538,0.482,0.556,0],[0.548,0.482,0.556,0],[0.599,0.482,0.515,2],[0.609,0.482,0.515,2],[0.619,0.482,0.515,2],[0.659,0.482,0.515,1],[0.669,0.482,0.515,0],[0.709,0.482,0.53,0],[0.719,0.482,0.535,0],[0.76,0.482,0.601,0],[0.77,0.482,0.601,0],[0.78,0.482,0.601,0],[0.84,0.482,0.616,0],[0.85,0.482,0.616,0],[0.86,0.482,0.616,1],[0.508,0.487,0.566,0],[0.518,0.487,0.566,0],[0.548,0.487,0.551,0],[0.558,0.487,0.551,0],[0.599,0.487,0.52,2],[0.609,0.487,0.52,2],[0.659,0.487,0.52,0],[0.669,0.487,0.52,0],[0.709,0.487,0.535,0],[0.719,0.487,0.535,0],[0.76,0.487,0.596,0],[0.77,0.487,0.596,0],[0.83,0.487,0.621,0],[0.84,0.487,0.621,0],[0.86,0.487,0.621,1],[0.87,0.487,0.621,1],[0.508,0.492,0.571,0],[0.558,0.492,0.545,0],[0.589,0.492,0.525,1],[0.599,0.492,0.525,1],[0.659,0.492,0.525,0],[0.669,0.492,0.525,0],[0.699,0.492,0.54,0],[0.709,0.492,0.54,0],[0.749,0.492,0.591,0],[0.76,0.492,0.591,0],[0.81,0.492,0.631,0],[0.82,0.492,0.626,0],[0.83,0.492,0.626,0],[0.86,0.492,0.626,1],[0.87,0.492,0.626,1],[0.498,0.497,0.576,0],[0.508,0.497,0.576,0],[0.558,0.497,0.545,0],[0.568,0.497,0.54,0],[0.589,0.497,0.53,1],[0.599,0.497,0.53,1],[0.659,0.497,0.53,0],[0.669,0.497,0.53,0],[0.689,0.497,0.545,0],[0.699,0.497,0.545,0],[0.749,0.497,0.586,0],[0.76,0.497,0.586,0],[0.8,0.497,0.636,0],[0.81,0.497,0.631,0],[0.82,0.497,0.631,0],[0.85,0.497,0.631,0],[0.86,0.497,0.631,0],[0.87,0.497,0.631,1],[0.498,0.503,0.581,0],[0.508,0.503,0.581,0],[0.568,0.503,0.54,0],[0.578,0.503,0.535,1],[0.589,0.503,0.535,1],[0.659,0.503,0.535,0],[0.669,0.503,0.535,0],[0.689,0.503,0.545,0],[0.699,0.503,0.551,0],[0.749,0.503,0.581,0],[0.79,0.503,0.641,0],[0.8,0.503,0.636,0],[0.81,0.503,0.636,0],[0.85,0.503,0.636,0],[0.86,0.503,0.636,0],[0.87,0.503,0.636,1],[0.88,0.503,0.636,1],[0.508,0.508,0.586,0],[0.568,0.508,0.54,0],[0.578,0.508,0.54,1],[0.659,0.508,0.54,0],[0.669,0.508,0.54,0],[0.679,0.508,0.54,0],[0.689,0.508,0.545,0],[0.699,0.508,0.551,0],[0.739,0.508,0.576,0],[0.749,0.508,0.576,0],[0.79,0.508,0.641,0],[0.8,0.508,0.641,0],[0.85,0.508,0.641,0],[0.88,0.508,0.641,0],[0.498,0.513,0.591,0],[0.508,0.513,0.591,0],[0.669,0.513,0.545,0],[0.679,0.513,0.545,0],[0.699,0.513,0.551,0],[0.709,0.513,0.556,0],[0.719,0.513,0.561,0],[0.739,0.513,0.571,0],[0.749,0.513,0.576,0],[0.77,0.513,0.586,0],[0.84,0.513,0.646,0],[0.85,0.513,0.646,0],[0.88,0.513,0.646,0],[0.89,0.513,0.646,0],[0.498,0.518,0.596,0],[0.508,0.518,0.596,0],[0.589,0.518,0.611,0],[0.659,0.518,0.551,0],[0.669,0.518,0.551,0],[0.699,0.518,0.556,0],[0.709,0.518,0.556,0],[0.719,0.518,0.561,0],[0.729,0.518,0.566,0],[0.739,0.518,0.571,0],[0.749,0.518,0.576,0],[0.76,0.518,0.581,0],[0.77,0.518,0.586,0],[0.83,0.518,0.652,0],[0.84,0.518,0.652,0],[0.88,0.518,0.652,0],[0.89,0.518,0.652,0],[0.599,0.523,0.606,0],[0.649,0.523,0.556,0],[0.659,0.523,0.556,0],[0.669,0.523,0.556,0],[0.699,0.523,0.561,0],[0.739,0.523,0.571,0],[0.749,0.523,0.576,0],[0.76,0.523,0.581,0],[0.83,0.523,0.657,0],[0.84,0.523,0.657,0],[0.89,0.523,0.657,0],[0.508,0.529,1.0,0],[0.518,0.529,1.0,0],[0.589,0.529,0.601,0],[0.599,0.529,0.601,0],[0.649,0.529,0.561,0],[0.659,0.529,0.561,0],[0.669,0.529,0.561,0],[0.699,0.529,0.566,0],[0.76,0.529,0.581,0],[0.83,0.529,0.662,0],[0.89,0.529,0.662,0],[0.9,0.529,0.662,0],[0.508,0.534,1.0,0],[0.518,0.534,1.0,0],[0.578,0.534,0.596,0],[0.589,0.534,0.596,0],[0.639,0.534,0.566,0],[0.649,0.534,0.566,0],[0.659,0.534,0.566,0],[0.669,0.534,0.566,0],[0.689,0.534,0.571,0],[0.699,0.534,0.571,0],[0.76,0.534,0.586,0],[0.82,0.534,0.667,0],[0.83,0.534,0.667,0],[0.89,0.534,0.667,0],[0.9,0.534,0.667,0],[0.508,0.539,1.0,0],[0.518,0.539,1.0,0],[0.578,0.539,0.596,0],[0.589,0.539,0.591,0],[0.629,0.539,0.571,0],[0.639,0.539,0.571,0],[0.669,0.539,0.571,0],[0.689,0.539,0.576,0],[0.699,0.539,0.576,0],[0.76,0.539,0.591,0],[0.82,0.539,0.672,0],[0.9,0.539,0.672,0],[0.91,0.539,0.672,0],[0.568,0.544,0.601,0],[0.578,0.544,0.596,0],[0.589,0.544,0.591,0],[0.599,0.544,0.586,0],[0.609,0.544,0.581,0],[0.619,0.544,0.576,0],[0.629,0.544,0.576,0],[0.669,0.544,0.576,0],[0.81,0.544,0.677,0],[0.82,0.544,0.677,0],[0.9,0.544,0.677,0],[0.91,0.544,0.677,0],[0.488,0.549,0.793,0],[0.498,0.549,0.793,0],[0.568,0.549,0.601,0],[0.578,0.549,0.596,0],[0.609,0.549,0.581,0],[0.619,0.549,0.581,0],[0.629,0.549,0.581,0],[0.669,0.549,0.581,0],[0.679,0.549,0.581,0],[0.689,0.549,0.586,0],[0.77,0.549,1.0,0],[0.81,0.549,0.682,0],[0.82,0.549,0.682,0],[0.84,0.549,0.692,0],[0.85,0.549,0.697,0],[0.86,0.549,0.697,0],[0.87,0.549,0.692,0],[0.88,0.549,0.687,0],[0.89,0.549,0.682,0],[0.9,0.549,0.682,0],[0.91,0.549,0.682,0],[0.488,0.555,0.788,0],[0.498,0.555,0.788,0],[0.548,0.555,0.611,0],[0.558,0.555,0.606,0],[0.568,0.555,0.601,0],[0.619,0.555,0.586,0],[0.629,0.555,0.586,0],[0.659,0.555,0.586,0],[0.669,0.555,0.586,0],[0.679,0.555,0.586,0],[0.689,0.555,0.586,0],[0.77,0.555,1.0,0],[0.81,0.555,0.687,0],[0.82,0.555,0.687,0],[0.83,0.555,0.687,0],[0.84,0.555,0.692,0],[0.478,0.56,0.783,0],[0.488,0.56,0.783,0],[0.528,0.56,0.621,0],[0.538,0.56,0.616,0],[0.548,0.56,0.611,0],[0.558,0.56,0.606,0],[0.619,0.56,0.591,0],[0.629,0.56,0.591,0],[0.659,0.56,0.591,0],[0.669,0.56,0.591,0],[0.679,0.56,0.591,0],[0.689,0.56,0.591,0],[0.77,0.56,1.0,0],[0.81,0.56,0.692,0],[0.82,0.56,0.692,0],[0.468,0.565,0.778,0],[0.478,0.565,0.778,0],[0.498,0.565,0.778,0],[0.508,0.565,0.778,0],[0.619,0.565,0.596,0],[0.629,0.565,0.596,0],[0.669,0.565,0.596,0],[0.679,0.565,0.596,0],[0.689,0.565,0.596,0],[0.81,0.565,0.697,0],[0.458,0.57,0.778,1],[0.468,0.57,0.773,1],[0.478,0.57,0.773,1],[0.488,0.57,0.773,0],[0.498,0.57,0.773,0],[0.619,0.57,0.601,0],[0.629,0.57,0.601,0],[0.669,0.57,0.601,0],[0.679,0.57,0.601,0],[0.8,0.57,0.702,0],[0.458,0.576,0.778,1],[0.468,0.576,0.773,1],[0.478,0.576,0.768,1],[0.488,0.576,0.768,1],[0.498,0.576,0.768,0],[0.619,0.576,0.606,0],[0.629,0.576,0.606,0],[0.669,0.576,0.606,0],[0.679,0.576,0.606,0],[0.689,0.576,0.606,0],[0.78,0.576,0.727,0],[0.8,0.576,0.707,0],[0.448,0.581,0.783,1],[0.458,0.581,0.778,1],[0.468,0.581,0.773,1],[0.488,0.581,0.763,1],[0.498,0.581,0.763,0],[0.619,0.581,0.611,0],[0.629,0.581,0.611,0],[0.669,0.581,0.611,0],[0.679,0.581,0.611,0],[0.689,0.581,0.611,0],[0.78,0.581,0.722,0],[0.8,0.581,0.712,0],[0.438,0.586,0.788,0],[0.448,0.586,0.783,1],[0.458,0.586,0.778,1],[0.468,0.586,0.778,1],[0.498,0.586,0.758,1],[0.508,0.586,0.758,0],[0.629,0.586,0.616,0],[0.669,0.586,0.616,0],[0.679,0.586,0.616,0],[0.78,0.586,0.722,0],[0.79,0.586,0.717,0],[0.8,0.586,0.717,0],[0.438,0.591,0.788,0],[0.458,0.591,0.783,1],[0.468,0.591,0.783,1],[0.498,0.591,0.753,1],[0.508,0.591,0.753,0],[0.629,0.591,0.621,0],[0.669,0.591,0.621,0],[0.679,0.591,0.621,0],[0.78,0.591,0.722,0],[0.79,0.591,0.722,0],[0.8,0.591,0.722,0],[0.428,0.596,0.793,0],[0.438,0.596,0.793,0],[0.468,0.596,0.788,1],[0.508,0.596,0.747,0],[0.629,0.596,0.626,0],[0.669,0.596,0.626,0],[0.679,0.596,0.626,0],[0.79,0.596,0.727,0],[0.428,0.602,0.798,0],[0.458,0.602,0.793,0],[0.468,0.602,0.793,1],[0.508,0.602,0.742,1],[0.518,0.602,0.742,0],[0.629,0.602,0.631,0],[0.669,0.602,0.631,0],[0.79,0.602,0.732,0],[0.418,0.607,0.803,0],[0.428,0.607,0.803,0],[0.458,0.607,0.798,0],[0.518,0.607,0.737,0],[0.528,0.607,0.737,0],[0.669,0.607,0.636,0],[0.679,0.607,0.636,0],[0.689,0.607,0.641,0],[0.699,0.607,0.646,0],[0.709,0.607,0.652,0],[0.719,0.607,0.657,0],[0.729,0.607,0.662,1],[0.739,0.607,0.667,1],[0.749,0.607,0.672,1],[0.76,0.607,0.677,1],[0.79,0.607,0.737,1],[0.418,0.612,0.798,0],[0.428,0.612,0.798,0],[0.448,0.612,0.798,0],[0.458,0.612,0.798,0],[0.528,0.612,0.732,0],[0.538,0.612,0.732,0],[0.629,0.612,0.702,0],[0.669,0.612,0.641,0],[0.679,0.612,0.641,0],[0.689,0.612,0.641,0],[0.699,0.612,0.646,0],[0.709,0.612,0.652,0],[0.719,0.612,0.657,0],[0.729,0.612,0.662,1],[0.739,0.612,0.667,1],[0.749,0.612,0.672,1],[0.76,0.612,0.677,1],[0.78,0.612,0.742,1],[0.79,0.612,0.742,1],[0.418,0.617,0.793,0],[0.428,0.617,0.793,0],[0.448,0.617,0.793,0],[0.528,0.617,0.732,1],[0.538,0.617,0.727,0],[0.629,0.617,0.697,0],[0.669,0.617,0.646,0],[0.679,0.617,0.646,0],[0.729,0.617,0.662,0],[0.739,0.617,0.667,1],[0.78,0.617,0.747,1],[0.79,0.617,0.747,1],[0.8,0.617,0.747,1],[0.81,0.617,0.753,0],[0.82,0.617,0.758,0],[0.418,0.622,0.793,0],[0.428,0.622,0.788,0],[0.438,0.622,0.788,0],[0.448,0.622,0.788,0],[0.538,0.622,0.727,0],[0.548,0.622,0.722,0],[0.629,0.622,0.692,0],[0.639,0.622,0.692,0],[0.669,0.622,0.652,0],[0.719,0.622,0.667,0],[0.729,0.622,0.667,0],[0.407,0.628,0.798,0],[0.418,0.628,0.793,0],[0.428,0.628,0.788,0],[0.438,0.628,0.783,0],[0.448,0.628,0.783,0],[0.458,0.628,0.783,0],[0.468,0.628,0.783,0],[0.548,0.628,0.722,0],[0.558,0.628,0.717,0],[0.629,0.628,0.687,0],[0.639,0.628,0.687,0],[0.669,0.628,0.657,0],[0.719,0.628,0.672,0],[0.729,0.628,0.672,0],[0.77,0.628,0.753,1],[0.397,0.633,0.803,0],[0.407,0.633,0.798,0],[0.448,0.633,0.778,0],[0.458,0.633,0.778,0],[0.468,0.633,0.778,0],[0.478,0.633,0.783,0],[0.558,0.633,0.717,0],[0.568,0.633,0.712,0],[0.629,0.633,0.682,0],[0.639,0.633,0.682,0],[0.659,0.633,0.662,0],[0.669,0.633,0.662,0],[0.709,0.633,0.677,0],[0.719,0.633,0.677,0],[0.77,0.633,0.747,1],[0.397,0.638,0.803,0],[0.407,0.638,0.803,0],[0.448,0.638,0.773,0],[0.458,0.638,0.773,0],[0.498,0.638,0.747,1],[0.508,0.638,0.742,1],[0.518,0.638,0.737,1],[0.528,0.638,0.732,1],[0.538,0.638,0.727,0],[0.568,0.638,0.712,0],[0.578,0.638,0.707,0],[0.629,0.638,0.682,0],[0.639,0.638,0.677,0],[0.659,0.638,0.667,0],[0.669,0.638,0.667,0],[0.689,0.638,0.677,0],[0.699,0.638,0.682,0],[0.709,0.638,0.682,0],[0.77,0.638,0.742,1],[0.387,0.643,0.808,0],[0.397,0.643,0.808,0],[0.448,0.643,0.773,0],[0.458,0.643,0.768,0],[0.468,0.643,0.768,0],[0.498,0.643,0.747,1],[0.508,0.643,0.742,1],[0.518,0.643,0.737,1],[0.528,0.643,0.732,0],[0.538,0.643,0.727,0],[0.548,0.643,0.722,0],[0.558,0.643,0.717,0],[0.568,0.643,0.712,0],[0.578,0.643,0.707,0],[0.589,0.643,0.702,0],[0.599,0.643,0.697,0],[0.609,0.643,0.692,0],[0.619,0.643,0.687,0],[0.629,0.643,0.682,0],[0.639,0.643,0.677,0],[0.649,0.643,0.672,0],[0.659,0.643,0.672,0],[0.669,0.643,0.672,0],[0.679,0.643,0.672,0],[0.689,0.643,0.677,0],[0.699,0.643,0.682,0],[0.77,0.643,0.737,1],[0.387,0.648,0.813,0],[0.448,0.648,0.773,0],[0.458,0.648,0.768,0],[0.468,0.648,0.763,0],[0.568,0.648,0.712,0],[0.578,0.648,0.707,0],[0.589,0.648,0.702,0],[0.599,0.648,0.697,0],[0.609,0.648,0.692,0],[0.619,0.648,0.687,0],[0.639,0.648,0.677,0],[0.649,0.648,0.677,0],[0.659,0.648,0.677,0],[0.669,0.648,0.677,0],[0.76,0.648,0.732,1],[0.77,0.648,0.732,1],[0.387,0.654,0.818,0],[0.438,0.654,0.778,0],[0.448,0.654,0.773,0],[0.468,0.654,0.763,0],[0.478,0.654,0.758,0],[0.508,0.654,0.742,0],[0.518,0.654,0.737,0],[0.568,0.654,0.712,0],[0.578,0.654,0.707,0],[0.589,0.654,0.702,0],[0.599,0.654,0.697,0],[0.609,0.654,0.692,0],[0.619,0.654,0.687,0],[0.629,0.654,0.682,0],[0.639,0.654,0.682,0],[0.649,0.654,0.682,0],[0.659,0.654,0.682,0],[0.669,0.654,0.682,0],[0.699,0.654,0.697,0],[0.709,0.654,0.702,0],[0.719,0.654,0.707,1],[0.729,0.654,0.712,1],[0.739,0.654,0.717,1],[0.76,0.654,0.727,1],[0.77,0.654,0.732,1],[0.377,0.659,0.823,0],[0.387,0.659,0.823,0],[0.438,0.659,0.778,0],[0.478,0.659,0.758,0],[0.488,0.659,0.753,0],[0.498,0.659,0.747,0],[0.508,0.659,0.742,0],[0.518,0.659,0.737,0],[0.528,0.659,0.732,0],[0.538,0.659,0.727,0],[0.548,0.659,0.722,0],[0.558,0.659,0.717,0],[0.568,0.659,0.712,0],[0.578,0.659,0.707,0],[0.589,0.659,0.702,0],[0.599,0.659,0.697,0],[0.609,0.659,0.692,0],[0.619,0.659,0.687,0],[0.629,0.659,0.687,0],[0.639,0.659,0.687,0],[0.649,0.659,0.687,0],[0.659,0.659,0.687,0],[0.669,0.659,0.687,0],[0.679,0.659,0.687,0],[0.689,0.659,0.692,0],[0.699,0.659,0.697,0],[0.719,0.659,0.707,1],[0.729,0.659,0.712,1],[0.739,0.659,0.717,1],[0.749,0.659,0.722,1],[0.76,0.659,0.727,1],[0.77,0.659,0.732,1],[0.377,0.664,0.828,0],[0.488,0.664,0.753,0],[0.498,0.664,0.747,0],[0.508,0.664,0.742,0],[0.518,0.664,0.737,0],[0.528,0.664,0.732,0],[0.538,0.664,0.727,0],[0.558,0.664,0.717,0],[0.568,0.664,0.712,0],[0.659,0.664,0.692,0],[0.669,0.664,0.692,0],[0.679,0.664,0.692,0],[0.76,0.664,0.727,1],[0.367,0.669,0.833,0],[0.377,0.669,0.833,0],[0.438,0.669,0.924,0],[0.458,0.669,0.929,0],[0.468,0.669,0.934,0],[0.488,0.669,0.753,0],[0.498,0.669,0.747,0],[0.508,0.669,0.742,0],[0.518,0.669,0.737,0],[0.528,0.669,0.732,0],[0.538,0.669,0.727,0],[0.548,0.669,0.722,0],[0.558,0.669,0.717,0],[0.649,0.669,0.697,0],[0.659,0.669,0.697,0],[0.669,0.669,0.697,0],[0.679,0.669,0.697,0],[0.76,0.669,0.732,1],[0.357,0.674,0.838,0],[0.367,0.674,0.838,0],[0.428,0.674,0.919,0],[0.438,0.674,0.919,0],[0.448,0.674,0.924,0],[0.458,0.674,0.929,0],[0.498,0.674,0.747,0],[0.508,0.674,0.742,0],[0.518,0.674,0.737,0],[0.528,0.674,0.732,0],[0.548,0.674,0.722,0],[0.558,0.674,0.722,0],[0.568,0.674,0.722,0],[0.629,0.674,0.707,0],[0.639,0.674,0.702,0],[0.649,0.674,0.702,0],[0.669,0.674,0.702,0],[0.679,0.674,0.702,0],[0.749,0.674,0.737,1],[0.76,0.674,0.737,1],[0.357,0.68,0.843,0],[0.428,0.68,0.914,0],[0.438,0.68,0.919,0],[0.448,0.68,0.924,0],[0.518,0.68,0.737,0],[0.528,0.68,0.732,0],[0.538,0.68,0.727,0],[0.548,0.68,0.727,0],[0.558,0.68,0.727,0],[0.568,0.68,0.727,0],[0.578,0.68,0.727,0],[0.619,0.68,0.712,0],[0.629,0.68,0.707,0],[0.639,0.68,0.707,0],[0.679,0.68,0.707,0],[0.749,0.68,0.742,1],[0.76,0.68,0.742,1],[0.347,0.685,0.848,0],[0.357,0.685,0.848,0],[0.407,0.685,0.904,0],[0.418,0.685,0.909,0],[0.428,0.685,0.914,0],[0.438,0.685,0.919,0],[0.528,0.685,0.732,0],[0.538,0.685,0.732,0],[0.548,0.685,0.732,0],[0.568,0.685,0.732,0],[0.578,0.685,0.732,0],[0.589,0.685,0.727,0],[0.609,0.685,0.717,0],[0.619,0.685,0.712,0],[0.669,0.685,0.712,0],[0.679,0.685,0.712,0],[0.689,0.685,0.712,0],[0.749,0.685,0.747,1],[0.347,0.69,0.854,0],[0.357,0.69,0.854,0],[0.397,0.69,0.899,0],[0.407,0.69,0.904,0],[0.418,0.69,0.909,0],[0.538,0.69,0.737,0],[0.548,0.69,0.737,0],[0.558,0.69,0.737,0],[0.578,0.69,0.732,0],[0.589,0.69,0.727,0],[0.599,0.69,0.722,0],[0.609,0.69,0.717,0],[0.659,0.69,0.717,0],[0.669,0.69,0.717,0],[0.689,0.69,0.717,0],[0.749,0.69,0.753,1],[0.337,0.695,0.859,0],[0.347,0.695,0.859,0],[0.387,0.695,0.894,0],[0.397,0.695,0.899,0],[0.538,0.695,0.742,0],[0.548,0.695,0.742,0],[0.558,0.695,0.742,0],[0.568,0.695,0.737,0],[0.578,0.695,0.732,0],[0.589,0.695,0.727,0],[0.599,0.695,0.722,0],[0.649,0.695,0.722,0],[0.659,0.695,0.722,0],[0.689,0.695,0.722,0],[0.337,0.701,0.864,0],[0.377,0.701,0.889,0],[0.387,0.701,0.894,0],[0.397,0.701,0.899,0],[0.548,0.701,0.747,0],[0.558,0.701,0.742,0],[0.568,0.701,0.737,0],[0.578,0.701,0.732,0],[0.599,0.701,0.727,0],[0.609,0.701,0.727,0],[0.649,0.701,0.727,0],[0.689,0.701,0.727,0],[0.699,0.701,0.727,0],[0.709,0.701,0.732,0],[0.719,0.701,0.737,0],[0.729,0.701,0.742,0],[0.739,0.701,0.747,0],[0.749,0.701,0.753,0],[0.327,0.706,0.869,0],[0.337,0.706,0.869,0],[0.367,0.706,0.884,0],[0.377,0.706,0.889,0],[0.558,0.706,0.742,0],[0.568,0.706,0.737,0],[0.578,0.706,0.737,0],[0.589,0.706,0.732,0],[0.609,0.706,0.732,0],[0.619,0.706,0.732,0],[0.639,0.706,0.732,0],[0.649,0.706,0.732,0],[0.679,0.706,0.732,0],[0.689,0.706,0.732,0],[0.699,0.706,0.732,0],[0.709,0.706,0.732,0],[0.739,0.706,0.747,0],[0.749,0.706,0.753,0],[0.317,0.711,0.874,0],[0.327,0.711,0.874,0],[0.347,0.711,0.874,0],[0.357,0.711,0.879,0],[0.568,0.711,0.742,0],[0.578,0.711,0.737,0],[0.589,0.711,0.737,0],[0.619,0.711,0.737,0],[0.639,0.711,0.737,1],[0.649,0.711,0.737,1],[0.669,0.711,0.737,1],[0.679,0.711,0.737,1],[0.689,0.711,0.737,0],[0.699,0.711,0.737,0],[0.739,0.711,0.753,0],[0.317,0.716,0.879,0],[0.337,0.716,0.879,0],[0.347,0.716,0.879,0],[0.357,0.716,0.879,0],[0.568,0.716,0.742,0],[0.578,0.716,0.742,0],[0.629,0.716,0.742,1],[0.639,0.716,0.742,1],[0.649,0.716,0.742,1],[0.659,0.716,0.742,1],[0.669,0.716,0.742,1],[0.689,0.716,0.742,1],[0.699,0.716,0.742,0],[0.739,0.716,0.758,0],[0.337,0.721,0.884,0],[0.347,0.721,0.884,0],[0.578,0.721,0.747,0],[0.589,0.721,0.747,0],[0.599,0.721,0.753,0],[0.609,0.721,0.758,0],[0.629,0.721,0.747,1],[0.639,0.721,0.747,1],[0.649,0.721,0.747,1],[0.659,0.721,0.747,1],[0.689,0.721,0.747,1],[0.699,0.721,0.747,0],[0.729,0.721,0.763,0],[0.739,0.721,0.763,0],[0.327,0.727,0.889,0],[0.337,0.727,0.889,0],[0.578,0.727,0.753,0],[0.589,0.727,0.753,0],[0.599,0.727,0.753,0],[0.609,0.727,0.758,0],[0.629,0.727,0.753,1],[0.639,0.727,0.753,1],[0.649,0.727,0.753,1],[0.689,0.727,0.753,1],[0.729,0.727,0.768,0],[0.739,0.727,0.768,0],[0.327,0.732,0.894,0],[0.589,0.732,0.758,0],[0.609,0.732,0.758,1],[0.619,0.732,0.758,1],[0.629,0.732,0.758,1],[0.639,0.732,0.758,1],[0.649,0.732,0.758,1],[0.689,0.732,0.758,1],[0.729,0.732,0.773,0],[0.619,0.737,0.763,1],[0.689,0.737,0.763,1],[0.699,0.737,0.763,0],[0.719,0.737,0.778,0],[0.729,0.737,0.778,0],[0.629,0.742,0.768,1],[0.689,0.742,0.768,1],[0.699,0.742,0.768,0],[0.719,0.742,0.783,0],[0.729,0.742,0.783,0],[0.619,0.747,0.773,2],[0.629,0.747,0.773,2],[0.649,0.747,0.813,2],[0.689,0.747,0.773,1],[0.699,0.747,0.773,0],[0.719,0.747,0.788,0],[0.629,0.753,0.778,2],[0.649,0.753,0.808,2],[0.659,0.753,0.808,1],[0.689,0.753,0.778,1],[0.719,0.753,0.793,0],[0.629,0.758,0.783,2],[0.649,0.758,0.803,2],[0.659,0.758,0.803,1],[0.679,0.758,0.783,1],[0.689,0.758,0.783,1],[0.719,0.758,0.798,0],[0.629,0.763,0.788,2],[0.659,0.763,0.798,1],[0.679,0.763,0.788,1],[0.689,0.763,0.788,1],[0.709,0.763,0.803,0],[0.719,0.763,0.803,0],[0.629,0.768,0.793,2],[0.659,0.768,0.798,1],[0.669,0.768,0.793,1],[0.679,0.768,0.793,1],[0.689,0.768,0.793,0],[0.709,0.768,0.808,0],[0.719,0.768,0.808,0],[0.589,0.773,0.818,2],[0.599,0.773,0.813,2],[0.629,0.773,0.798,2],[0.639,0.773,0.798,2],[0.659,0.773,0.798,1],[0.669,0.773,0.798,1],[0.679,0.773,0.798,1],[0.709,0.773,0.813,0],[0.589,0.779,0.818,2],[0.599,0.779,0.813,2],[0.609,0.779,0.808,2],[0.619,0.779,0.803,2],[0.629,0.779,0.803,2],[0.639,0.779,0.803,2],[0.649,0.779,0.803,2],[0.659,0.779,0.803,1],[0.669,0.779,0.803,1],[0.689,0.779,0.803,0],[0.699,0.779,0.808,0],[0.709,0.779,0.813,0],[0.589,0.784,0.818,2],[0.649,0.784,0.808,2],[0.659,0.784,0.808,1],[0.669,0.784,0.808,1],[0.679,0.784,0.808,1],[0.689,0.784,0.808,1],[0.699,0.784,0.808,0],[0.578,0.789,0.823,1],[0.589,0.789,0.823,1],[0.659,0.789,0.813,1],[0.669,0.789,0.813,1],[0.689,0.789,0.813,1],[0.699,0.789,0.813,0],[0.578,0.794,0.828,1],[0.659,0.794,0.818,1],[0.689,0.794,0.818,1],[0.699,0.794,0.818,0],[0.578,0.799,0.833,1],[0.589,0.799,0.833,1],[0.599,0.799,0.838,1],[0.659,0.799,0.823,2],[0.689,0.799,0.823,1],[0.599,0.805,0.838,1],[0.609,0.805,0.843,1],[0.659,0.805,0.828,2],[0.669,0.805,0.828,1],[0.679,0.805,0.828,1],[0.689,0.805,0.828,1],[0.609,0.81,0.843,1],[0.619,0.81,0.848,1],[0.629,0.81,0.843,2],[0.639,0.81,0.838,2],[0.649,0.81,0.833,2],[0.659,0.81,0.833,2],[0.669,0.81,0.833,1],[0.679,0.81,0.833,1],[0.689,0.81,0.833,1],[0.619,0.815,0.848,1],[0.649,0.815,0.838,2],[0.659,0.815,0.838,2],[0.669,0.815,0.838,1],[0.679,0.815,0.838,1],[0.619,0.82,0.854,1],[0.659,0.82,0.843,1],[0.669,0.82,0.843,1],[0.619,0.826,0.859,1],[0.659,0.826,0.848,1],[0.669,0.826,0.848,1],[0.619,0.831,0.864,1],[0.659,0.831,0.854,1],[0.669,0.831,0.854,1],[0.619,0.836,0.869,1],[0.649,0.836,0.859,1],[0.659,0.836,0.859,1],[0.609,0.841,0.874,1],[0.619,0.841,0.874,1],[0.649,0.841,0.864,1],[0.659,0.841,0.864,1],[0.609,0.846,0.879,1],[0.639,0.846,0.869,0],[0.649,0.846,0.869,0],[0.599,0.852,0.884,1],[0.609,0.852,0.884,1],[0.629,0.852,0.874,0],[0.639,0.852,0.874,0],[0.589,0.857,0.889,1],[0.599,0.857,0.889,1],[0.619,0.857,0.879,0],[0.629,0.857,0.879,0],[0.578,0.862,0.894,1],[0.589,0.862,0.894,1],[0.609,0.862,0.884,0],[0.619,0.862,0.884,0],[0.568,0.867,0.899,1],[0.578,0.867,0.899,1],[0.599,0.867,0.889,0],[0.609,0.867,0.889,0],[0.568,0.872,0.904,1],[0.578,0.872,0.899,0],[0.589,0.872,0.894,0],[0.599,0.872,0.894,0],[0.558,0.878,0.909,1],[0.568,0.878,0.904,0],[0.578,0.878,0.899,0],[0.589,0.878,0.899,0],[0.548,0.883,0.914,1],[0.558,0.883,0.909,1],[0.568,0.883,0.904,0],[0.578,0.883,0.904,0],[0.458,0.888,1.0,1],[0.538,0.888,0.919,1],[0.548,0.888,0.914,1],[0.558,0.888,0.909,1],[0.568,0.888,0.909,0],[0.468,0.893,1.0,1],[0.478,0.893,1.0,2],[0.528,0.893,0.924,2],[0.538,0.893,0.919,1],[0.548,0.893,0.914,1],[0.558,0.893,0.914,1],[0.478,0.898,1.0,2],[0.488,0.898,1.0,2],[0.528,0.898,0.924,2],[0.538,0.898,0.919,1],[0.548,0.898,0.919,1],[0.528,0.904,0.924,2],[0.538,0.904,0.924,1],[0.508,0.909,0.934,2],[0.518,0.909,0.929,2],[0.528,0.909,0.929,2],[0.538,0.909,0.929,1],[0.428,0.914,1.0,0],[0.438,0.914,0.995,0],[0.448,0.914,0.995,1],[0.518,0.914,0.934,2],[0.528,0.914,0.934,2],[0.448,0.919,0.99,1],[0.518,0.919,0.939,2],[0.448,0.924,0.985,1],[0.508,0.924,0.944,2],[0.518,0.924,0.944,2],[0.448,0.93,0.98,1],[0.508,0.93,0.949,2],[0.458,0.935,0.975,1],[0.468,0.935,0.97,1],[0.478,0.935,0.965,2],[0.488,0.935,0.96,2],[0.498,0.935,0.955,2],[0.508,0.935,0.955,2],[0.488,0.94,0.96,2],[0.498,0.94,0.96,1],[0.488,0.945,0.965,1],[0.498,0.945,0.965,1],[0.478,0.951,0.97,1],[0.488,0.951,0.97,1],[0.478,0.956,0.975,1],[0.488,0.956,0.975,1],[0.478,0.961,0.98,1]];          /* [x,y,rank,sevClass] normalised to IWxIH */
+  var WATER=[[0.012,0.006],[0.036,0.006],[0.06,0.006],[0.085,0.006],[0.109,0.006],[0.133,0.006],[0.157,0.006],[0.181,0.006],[0.205,0.006],[0.229,0.006],[0.254,0.006],[0.278,0.006],[0.302,0.006],[0.326,0.006],[0.35,0.006],[0.374,0.006],[0.398,0.006],[0.423,0.006],[0.447,0.006],[0.471,0.006],[0.495,0.006],[0.519,0.006],[0.543,0.006],[0.567,0.006],[0.592,0.006],[0.012,0.019],[0.036,0.019],[0.06,0.019],[0.085,0.019],[0.109,0.019],[0.133,0.019],[0.157,0.019],[0.181,0.019],[0.205,0.019],[0.229,0.019],[0.254,0.019],[0.278,0.019],[0.302,0.019],[0.326,0.019],[0.35,0.019],[0.374,0.019],[0.398,0.019],[0.423,0.019],[0.447,0.019],[0.471,0.019],[0.495,0.019],[0.519,0.019],[0.543,0.019],[0.567,0.019],[0.592,0.019],[0.012,0.031],[0.036,0.031],[0.06,0.031],[0.085,0.031],[0.109,0.031],[0.133,0.031],[0.157,0.031],[0.181,0.031],[0.205,0.031],[0.229,0.031],[0.254,0.031],[0.278,0.031],[0.302,0.031],[0.326,0.031],[0.35,0.031],[0.374,0.031],[0.398,0.031],[0.423,0.031],[0.447,0.031],[0.471,0.031],[0.495,0.031],[0.519,0.031],[0.543,0.031],[0.567,0.031],[0.592,0.031],[0.012,0.044],[0.036,0.044],[0.06,0.044],[0.085,0.044],[0.109,0.044],[0.133,0.044],[0.157,0.044],[0.181,0.044],[0.205,0.044],[0.229,0.044],[0.254,0.044],[0.278,0.044],[0.302,0.044],[0.326,0.044],[0.35,0.044],[0.374,0.044],[0.398,0.044],[0.423,0.044],[0.447,0.044],[0.471,0.044],[0.495,0.044],[0.519,0.044],[0.543,0.044],[0.567,0.044],[0.592,0.044],[0.012,0.056],[0.036,0.056],[0.06,0.056],[0.085,0.056],[0.109,0.056],[0.133,0.056],[0.157,0.056],[0.181,0.056],[0.205,0.056],[0.229,0.056],[0.254,0.056],[0.278,0.056],[0.302,0.056],[0.326,0.056],[0.35,0.056],[0.374,0.056],[0.398,0.056],[0.423,0.056],[0.447,0.056],[0.471,0.056],[0.495,0.056],[0.519,0.056],[0.543,0.056],[0.567,0.056],[0.592,0.056],[0.012,0.069],[0.036,0.069],[0.06,0.069],[0.085,0.069],[0.109,0.069],[0.133,0.069],[0.157,0.069],[0.181,0.069],[0.205,0.069],[0.229,0.069],[0.254,0.069],[0.278,0.069],[0.302,0.069],[0.326,0.069],[0.35,0.069],[0.374,0.069],[0.398,0.069],[0.423,0.069],[0.447,0.069],[0.471,0.069],[0.495,0.069],[0.519,0.069],[0.543,0.069],[0.567,0.069],[0.592,0.069],[0.012,0.081],[0.036,0.081],[0.085,0.081],[0.109,0.081],[0.157,0.081],[0.181,0.081],[0.205,0.081],[0.229,0.081],[0.254,0.081],[0.278,0.081],[0.302,0.081],[0.326,0.081],[0.35,0.081],[0.374,0.081],[0.398,0.081],[0.423,0.081],[0.447,0.081],[0.471,0.081],[0.495,0.081],[0.519,0.081],[0.543,0.081],[0.567,0.081],[0.012,0.094],[0.06,0.094],[0.085,0.094],[0.133,0.094],[0.157,0.094],[0.181,0.094],[0.205,0.094],[0.229,0.094],[0.254,0.094],[0.278,0.094],[0.302,0.094],[0.326,0.094],[0.35,0.094],[0.374,0.094],[0.398,0.094],[0.423,0.094],[0.447,0.094],[0.471,0.094],[0.495,0.094],[0.519,0.094],[0.543,0.094],[0.567,0.094],[0.012,0.106],[0.036,0.106],[0.06,0.106],[0.085,0.106],[0.109,0.106],[0.133,0.106],[0.157,0.106],[0.181,0.106],[0.205,0.106],[0.229,0.106],[0.254,0.106],[0.278,0.106],[0.302,0.106],[0.326,0.106],[0.35,0.106],[0.374,0.106],[0.398,0.106],[0.423,0.106],[0.447,0.106],[0.471,0.106],[0.495,0.106],[0.543,0.106],[0.567,0.106],[0.012,0.119],[0.036,0.119],[0.06,0.119],[0.085,0.119],[0.133,0.119],[0.157,0.119],[0.181,0.119],[0.205,0.119],[0.229,0.119],[0.254,0.119],[0.278,0.119],[0.302,0.119],[0.326,0.119],[0.35,0.119],[0.374,0.119],[0.398,0.119],[0.423,0.119],[0.447,0.119],[0.471,0.119],[0.495,0.119],[0.519,0.119],[0.543,0.119],[0.567,0.119],[0.012,0.131],[0.036,0.131],[0.06,0.131],[0.085,0.131],[0.109,0.131],[0.133,0.131],[0.157,0.131],[0.181,0.131],[0.205,0.131],[0.229,0.131],[0.254,0.131],[0.278,0.131],[0.302,0.131],[0.326,0.131],[0.35,0.131],[0.374,0.131],[0.398,0.131],[0.423,0.131],[0.447,0.131],[0.471,0.131],[0.495,0.131],[0.519,0.131],[0.543,0.131],[0.567,0.131],[0.012,0.144],[0.036,0.144],[0.06,0.144],[0.085,0.144],[0.109,0.144],[0.133,0.144],[0.157,0.144],[0.181,0.144],[0.205,0.144],[0.229,0.144],[0.254,0.144],[0.278,0.144],[0.302,0.144],[0.326,0.144],[0.35,0.144],[0.374,0.144],[0.398,0.144],[0.423,0.144],[0.447,0.144],[0.471,0.144],[0.495,0.144],[0.519,0.144],[0.543,0.144],[0.567,0.144],[0.012,0.156],[0.036,0.156],[0.06,0.156],[0.085,0.156],[0.109,0.156],[0.133,0.156],[0.157,0.156],[0.181,0.156],[0.205,0.156],[0.229,0.156],[0.254,0.156],[0.278,0.156],[0.302,0.156],[0.326,0.156],[0.35,0.156],[0.374,0.156],[0.398,0.156],[0.423,0.156],[0.447,0.156],[0.471,0.156],[0.495,0.156],[0.519,0.156],[0.543,0.156],[0.567,0.156],[0.012,0.169],[0.036,0.169],[0.06,0.169],[0.085,0.169],[0.109,0.169],[0.133,0.169],[0.157,0.169],[0.181,0.169],[0.205,0.169],[0.229,0.169],[0.254,0.169],[0.278,0.169],[0.302,0.169],[0.326,0.169],[0.35,0.169],[0.374,0.169],[0.398,0.169],[0.423,0.169],[0.447,0.169],[0.471,0.169],[0.495,0.169],[0.519,0.169],[0.543,0.169],[0.567,0.169],[0.905,0.169],[0.012,0.181],[0.036,0.181],[0.06,0.181],[0.085,0.181],[0.109,0.181],[0.133,0.181],[0.157,0.181],[0.181,0.181],[0.205,0.181],[0.229,0.181],[0.254,0.181],[0.278,0.181],[0.302,0.181],[0.326,0.181],[0.35,0.181],[0.374,0.181],[0.398,0.181],[0.423,0.181],[0.447,0.181],[0.471,0.181],[0.495,0.181],[0.519,0.181],[0.543,0.181],[0.567,0.181],[0.592,0.181],[0.954,0.181],[0.978,0.181],[0.012,0.194],[0.036,0.194],[0.06,0.194],[0.085,0.194],[0.109,0.194],[0.133,0.194],[0.157,0.194],[0.181,0.194],[0.205,0.194],[0.229,0.194],[0.254,0.194],[0.278,0.194],[0.302,0.194],[0.326,0.194],[0.35,0.194],[0.374,0.194],[0.398,0.194],[0.423,0.194],[0.447,0.194],[0.471,0.194],[0.495,0.194],[0.519,0.194],[0.543,0.194],[0.567,0.194],[0.905,0.194],[0.012,0.206],[0.036,0.206],[0.06,0.206],[0.085,0.206],[0.109,0.206],[0.133,0.206],[0.157,0.206],[0.181,0.206],[0.205,0.206],[0.229,0.206],[0.254,0.206],[0.278,0.206],[0.302,0.206],[0.326,0.206],[0.35,0.206],[0.374,0.206],[0.398,0.206],[0.423,0.206],[0.447,0.206],[0.471,0.206],[0.495,0.206],[0.519,0.206],[0.543,0.206],[0.567,0.206],[0.785,0.206],[0.012,0.219],[0.036,0.219],[0.06,0.219],[0.085,0.219],[0.109,0.219],[0.133,0.219],[0.157,0.219],[0.181,0.219],[0.205,0.219],[0.229,0.219],[0.254,0.219],[0.278,0.219],[0.302,0.219],[0.326,0.219],[0.35,0.219],[0.374,0.219],[0.398,0.219],[0.423,0.219],[0.447,0.219],[0.471,0.219],[0.495,0.219],[0.519,0.219],[0.543,0.219],[0.664,0.219],[0.688,0.219],[0.712,0.219],[0.012,0.231],[0.036,0.231],[0.06,0.231],[0.085,0.231],[0.109,0.231],[0.133,0.231],[0.157,0.231],[0.181,0.231],[0.205,0.231],[0.229,0.231],[0.254,0.231],[0.278,0.231],[0.302,0.231],[0.326,0.231],[0.35,0.231],[0.374,0.231],[0.398,0.231],[0.423,0.231],[0.447,0.231],[0.471,0.231],[0.495,0.231],[0.519,0.231],[0.543,0.231],[0.64,0.231],[0.664,0.231],[0.688,0.231],[0.712,0.231],[0.012,0.244],[0.036,0.244],[0.06,0.244],[0.085,0.244],[0.109,0.244],[0.133,0.244],[0.157,0.244],[0.181,0.244],[0.205,0.244],[0.229,0.244],[0.254,0.244],[0.278,0.244],[0.302,0.244],[0.326,0.244],[0.35,0.244],[0.374,0.244],[0.398,0.244],[0.423,0.244],[0.447,0.244],[0.471,0.244],[0.495,0.244],[0.519,0.244],[0.64,0.244],[0.664,0.244],[0.688,0.244],[0.712,0.244],[0.012,0.256],[0.036,0.256],[0.06,0.256],[0.085,0.256],[0.109,0.256],[0.133,0.256],[0.157,0.256],[0.181,0.256],[0.205,0.256],[0.229,0.256],[0.254,0.256],[0.278,0.256],[0.302,0.256],[0.326,0.256],[0.35,0.256],[0.374,0.256],[0.398,0.256],[0.447,0.256],[0.471,0.256],[0.495,0.256],[0.519,0.256],[0.543,0.256],[0.567,0.256],[0.664,0.256],[0.688,0.256],[0.712,0.256],[0.012,0.269],[0.036,0.269],[0.06,0.269],[0.085,0.269],[0.109,0.269],[0.133,0.269],[0.157,0.269],[0.181,0.269],[0.205,0.269],[0.229,0.269],[0.254,0.269],[0.278,0.269],[0.302,0.269],[0.326,0.269],[0.35,0.269],[0.374,0.269],[0.398,0.269],[0.423,0.269],[0.447,0.269],[0.471,0.269],[0.495,0.269],[0.519,0.269],[0.543,0.269],[0.567,0.269],[0.592,0.269],[0.616,0.269],[0.64,0.269],[0.664,0.269],[0.688,0.269],[0.712,0.269],[0.012,0.281],[0.036,0.281],[0.06,0.281],[0.085,0.281],[0.109,0.281],[0.133,0.281],[0.157,0.281],[0.181,0.281],[0.205,0.281],[0.229,0.281],[0.254,0.281],[0.278,0.281],[0.302,0.281],[0.326,0.281],[0.35,0.281],[0.374,0.281],[0.398,0.281],[0.423,0.281],[0.447,0.281],[0.471,0.281],[0.495,0.281],[0.519,0.281],[0.543,0.281],[0.567,0.281],[0.592,0.281],[0.616,0.281],[0.64,0.281],[0.664,0.281],[0.688,0.281],[0.712,0.281],[0.012,0.294],[0.036,0.294],[0.06,0.294],[0.085,0.294],[0.109,0.294],[0.133,0.294],[0.157,0.294],[0.181,0.294],[0.205,0.294],[0.229,0.294],[0.254,0.294],[0.278,0.294],[0.302,0.294],[0.326,0.294],[0.35,0.294],[0.374,0.294],[0.398,0.294],[0.423,0.294],[0.447,0.294],[0.471,0.294],[0.495,0.294],[0.519,0.294],[0.543,0.294],[0.567,0.294],[0.592,0.294],[0.616,0.294],[0.64,0.294],[0.664,0.294],[0.688,0.294],[0.712,0.294],[0.012,0.306],[0.036,0.306],[0.06,0.306],[0.085,0.306],[0.109,0.306],[0.133,0.306],[0.157,0.306],[0.181,0.306],[0.205,0.306],[0.229,0.306],[0.254,0.306],[0.278,0.306],[0.302,0.306],[0.326,0.306],[0.35,0.306],[0.374,0.306],[0.398,0.306],[0.423,0.306],[0.447,0.306],[0.471,0.306],[0.495,0.306],[0.519,0.306],[0.543,0.306],[0.567,0.306],[0.592,0.306],[0.616,0.306],[0.64,0.306],[0.664,0.306],[0.688,0.306],[0.012,0.319],[0.036,0.319],[0.06,0.319],[0.085,0.319],[0.109,0.319],[0.133,0.319],[0.157,0.319],[0.181,0.319],[0.205,0.319],[0.229,0.319],[0.254,0.319],[0.278,0.319],[0.302,0.319],[0.326,0.319],[0.35,0.319],[0.374,0.319],[0.398,0.319],[0.423,0.319],[0.447,0.319],[0.471,0.319],[0.495,0.319],[0.519,0.319],[0.543,0.319],[0.567,0.319],[0.592,0.319],[0.616,0.319],[0.64,0.319],[0.664,0.319],[0.012,0.331],[0.036,0.331],[0.06,0.331],[0.085,0.331],[0.109,0.331],[0.133,0.331],[0.157,0.331],[0.181,0.331],[0.205,0.331],[0.229,0.331],[0.254,0.331],[0.278,0.331],[0.302,0.331],[0.326,0.331],[0.35,0.331],[0.374,0.331],[0.398,0.331],[0.423,0.331],[0.447,0.331],[0.471,0.331],[0.495,0.331],[0.543,0.331],[0.567,0.331],[0.592,0.331],[0.616,0.331],[0.64,0.331],[0.664,0.331],[0.012,0.344],[0.036,0.344],[0.06,0.344],[0.085,0.344],[0.109,0.344],[0.133,0.344],[0.157,0.344],[0.181,0.344],[0.205,0.344],[0.229,0.344],[0.254,0.344],[0.278,0.344],[0.302,0.344],[0.326,0.344],[0.35,0.344],[0.374,0.344],[0.398,0.344],[0.423,0.344],[0.447,0.344],[0.471,0.344],[0.495,0.344],[0.567,0.344],[0.592,0.344],[0.616,0.344],[0.64,0.344],[0.012,0.356],[0.036,0.356],[0.06,0.356],[0.085,0.356],[0.109,0.356],[0.133,0.356],[0.157,0.356],[0.181,0.356],[0.205,0.356],[0.229,0.356],[0.254,0.356],[0.278,0.356],[0.302,0.356],[0.326,0.356],[0.35,0.356],[0.374,0.356],[0.398,0.356],[0.423,0.356],[0.447,0.356],[0.471,0.356],[0.495,0.356],[0.567,0.356],[0.592,0.356],[0.616,0.356],[0.012,0.369],[0.036,0.369],[0.06,0.369],[0.085,0.369],[0.109,0.369],[0.133,0.369],[0.157,0.369],[0.181,0.369],[0.205,0.369],[0.229,0.369],[0.254,0.369],[0.278,0.369],[0.302,0.369],[0.326,0.369],[0.35,0.369],[0.374,0.369],[0.398,0.369],[0.423,0.369],[0.447,0.369],[0.471,0.369],[0.495,0.369],[0.012,0.381],[0.036,0.381],[0.06,0.381],[0.085,0.381],[0.109,0.381],[0.133,0.381],[0.157,0.381],[0.181,0.381],[0.205,0.381],[0.229,0.381],[0.254,0.381],[0.278,0.381],[0.302,0.381],[0.326,0.381],[0.35,0.381],[0.374,0.381],[0.398,0.381],[0.423,0.381],[0.447,0.381],[0.471,0.381],[0.495,0.381],[0.012,0.394],[0.036,0.394],[0.06,0.394],[0.085,0.394],[0.109,0.394],[0.133,0.394],[0.157,0.394],[0.181,0.394],[0.205,0.394],[0.229,0.394],[0.254,0.394],[0.278,0.394],[0.302,0.394],[0.326,0.394],[0.35,0.394],[0.374,0.394],[0.398,0.394],[0.423,0.394],[0.495,0.394],[0.012,0.406],[0.036,0.406],[0.06,0.406],[0.085,0.406],[0.109,0.406],[0.133,0.406],[0.157,0.406],[0.181,0.406],[0.205,0.406],[0.229,0.406],[0.254,0.406],[0.278,0.406],[0.302,0.406],[0.326,0.406],[0.35,0.406],[0.374,0.406],[0.398,0.406],[0.423,0.406],[0.447,0.406],[0.471,0.406],[0.012,0.419],[0.036,0.419],[0.06,0.419],[0.085,0.419],[0.109,0.419],[0.133,0.419],[0.157,0.419],[0.181,0.419],[0.205,0.419],[0.229,0.419],[0.254,0.419],[0.278,0.419],[0.302,0.419],[0.326,0.419],[0.35,0.419],[0.374,0.419],[0.398,0.419],[0.423,0.419],[0.447,0.419],[0.471,0.419],[0.012,0.431],[0.036,0.431],[0.06,0.431],[0.085,0.431],[0.109,0.431],[0.133,0.431],[0.157,0.431],[0.181,0.431],[0.205,0.431],[0.229,0.431],[0.254,0.431],[0.278,0.431],[0.302,0.431],[0.326,0.431],[0.35,0.431],[0.374,0.431],[0.398,0.431],[0.423,0.431],[0.447,0.431],[0.471,0.431],[0.012,0.444],[0.036,0.444],[0.06,0.444],[0.085,0.444],[0.109,0.444],[0.133,0.444],[0.157,0.444],[0.181,0.444],[0.205,0.444],[0.229,0.444],[0.254,0.444],[0.278,0.444],[0.302,0.444],[0.326,0.444],[0.35,0.444],[0.374,0.444],[0.398,0.444],[0.423,0.444],[0.447,0.444],[0.012,0.456],[0.036,0.456],[0.06,0.456],[0.085,0.456],[0.109,0.456],[0.133,0.456],[0.157,0.456],[0.181,0.456],[0.205,0.456],[0.229,0.456],[0.254,0.456],[0.278,0.456],[0.302,0.456],[0.326,0.456],[0.423,0.456],[0.012,0.469],[0.036,0.469],[0.06,0.469],[0.085,0.469],[0.109,0.469],[0.133,0.469],[0.157,0.469],[0.181,0.469],[0.205,0.469],[0.229,0.469],[0.254,0.469],[0.278,0.469],[0.302,0.469],[0.326,0.469],[0.35,0.469],[0.374,0.469],[0.398,0.469],[0.423,0.469],[0.447,0.469],[0.978,0.469],[0.012,0.481],[0.036,0.481],[0.06,0.481],[0.085,0.481],[0.109,0.481],[0.133,0.481],[0.157,0.481],[0.181,0.481],[0.205,0.481],[0.229,0.481],[0.254,0.481],[0.278,0.481],[0.302,0.481],[0.326,0.481],[0.35,0.481],[0.374,0.481],[0.398,0.481],[0.423,0.481],[0.447,0.481],[0.471,0.481],[0.954,0.481],[0.978,0.481],[0.012,0.494],[0.036,0.494],[0.06,0.494],[0.085,0.494],[0.109,0.494],[0.133,0.494],[0.157,0.494],[0.181,0.494],[0.205,0.494],[0.229,0.494],[0.254,0.494],[0.278,0.494],[0.302,0.494],[0.326,0.494],[0.35,0.494],[0.374,0.494],[0.398,0.494],[0.423,0.494],[0.447,0.494],[0.93,0.494],[0.954,0.494],[0.978,0.494],[0.012,0.506],[0.036,0.506],[0.06,0.506],[0.085,0.506],[0.109,0.506],[0.133,0.506],[0.157,0.506],[0.205,0.506],[0.229,0.506],[0.302,0.506],[0.326,0.506],[0.35,0.506],[0.374,0.506],[0.398,0.506],[0.423,0.506],[0.447,0.506],[0.93,0.506],[0.954,0.506],[0.978,0.506],[0.012,0.519],[0.036,0.519],[0.06,0.519],[0.085,0.519],[0.109,0.519],[0.133,0.519],[0.157,0.519],[0.181,0.519],[0.205,0.519],[0.229,0.519],[0.254,0.519],[0.278,0.519],[0.302,0.519],[0.326,0.519],[0.35,0.519],[0.374,0.519],[0.398,0.519],[0.423,0.519],[0.447,0.519],[0.471,0.519],[0.93,0.519],[0.954,0.519],[0.978,0.519],[0.012,0.531],[0.036,0.531],[0.06,0.531],[0.085,0.531],[0.109,0.531],[0.133,0.531],[0.157,0.531],[0.181,0.531],[0.205,0.531],[0.229,0.531],[0.254,0.531],[0.278,0.531],[0.302,0.531],[0.326,0.531],[0.35,0.531],[0.374,0.531],[0.398,0.531],[0.423,0.531],[0.447,0.531],[0.471,0.531],[0.495,0.531],[0.954,0.531],[0.978,0.531],[0.012,0.544],[0.036,0.544],[0.06,0.544],[0.085,0.544],[0.109,0.544],[0.133,0.544],[0.157,0.544],[0.181,0.544],[0.205,0.544],[0.229,0.544],[0.254,0.544],[0.278,0.544],[0.302,0.544],[0.326,0.544],[0.35,0.544],[0.374,0.544],[0.398,0.544],[0.423,0.544],[0.447,0.544],[0.471,0.544],[0.954,0.544],[0.978,0.544],[0.012,0.556],[0.036,0.556],[0.06,0.556],[0.085,0.556],[0.109,0.556],[0.133,0.556],[0.157,0.556],[0.181,0.556],[0.205,0.556],[0.229,0.556],[0.254,0.556],[0.278,0.556],[0.35,0.556],[0.374,0.556],[0.881,0.556],[0.905,0.556],[0.93,0.556],[0.954,0.556],[0.978,0.556],[0.012,0.569],[0.036,0.569],[0.06,0.569],[0.085,0.569],[0.109,0.569],[0.133,0.569],[0.157,0.569],[0.181,0.569],[0.205,0.569],[0.229,0.569],[0.254,0.569],[0.278,0.569],[0.302,0.569],[0.326,0.569],[0.35,0.569],[0.374,0.569],[0.398,0.569],[0.423,0.569],[0.881,0.569],[0.905,0.569],[0.93,0.569],[0.954,0.569],[0.978,0.569],[0.012,0.581],[0.036,0.581],[0.06,0.581],[0.085,0.581],[0.109,0.581],[0.133,0.581],[0.157,0.581],[0.181,0.581],[0.205,0.581],[0.229,0.581],[0.254,0.581],[0.278,0.581],[0.302,0.581],[0.326,0.581],[0.35,0.581],[0.374,0.581],[0.398,0.581],[0.857,0.581],[0.881,0.581],[0.905,0.581],[0.93,0.581],[0.954,0.581],[0.978,0.581],[0.012,0.594],[0.036,0.594],[0.06,0.594],[0.085,0.594],[0.109,0.594],[0.133,0.594],[0.157,0.594],[0.181,0.594],[0.205,0.594],[0.229,0.594],[0.254,0.594],[0.278,0.594],[0.302,0.594],[0.326,0.594],[0.35,0.594],[0.374,0.594],[0.857,0.594],[0.881,0.594],[0.905,0.594],[0.93,0.594],[0.954,0.594],[0.978,0.594],[0.012,0.606],[0.036,0.606],[0.06,0.606],[0.085,0.606],[0.109,0.606],[0.133,0.606],[0.157,0.606],[0.181,0.606],[0.205,0.606],[0.229,0.606],[0.254,0.606],[0.278,0.606],[0.302,0.606],[0.326,0.606],[0.35,0.606],[0.374,0.606],[0.857,0.606],[0.881,0.606],[0.905,0.606],[0.93,0.606],[0.954,0.606],[0.978,0.606],[0.012,0.619],[0.036,0.619],[0.06,0.619],[0.085,0.619],[0.109,0.619],[0.133,0.619],[0.157,0.619],[0.181,0.619],[0.205,0.619],[0.229,0.619],[0.254,0.619],[0.278,0.619],[0.302,0.619],[0.326,0.619],[0.35,0.619],[0.374,0.619],[0.857,0.619],[0.881,0.619],[0.905,0.619],[0.93,0.619],[0.954,0.619],[0.978,0.619],[0.012,0.631],[0.036,0.631],[0.06,0.631],[0.085,0.631],[0.109,0.631],[0.133,0.631],[0.157,0.631],[0.181,0.631],[0.205,0.631],[0.229,0.631],[0.254,0.631],[0.278,0.631],[0.302,0.631],[0.326,0.631],[0.35,0.631],[0.833,0.631],[0.857,0.631],[0.881,0.631],[0.905,0.631],[0.93,0.631],[0.954,0.631],[0.978,0.631],[0.012,0.644],[0.036,0.644],[0.06,0.644],[0.085,0.644],[0.109,0.644],[0.133,0.644],[0.157,0.644],[0.181,0.644],[0.205,0.644],[0.229,0.644],[0.254,0.644],[0.278,0.644],[0.302,0.644],[0.326,0.644],[0.35,0.644],[0.833,0.644],[0.857,0.644],[0.905,0.644],[0.93,0.644],[0.954,0.644],[0.978,0.644],[0.012,0.656],[0.036,0.656],[0.06,0.656],[0.085,0.656],[0.109,0.656],[0.133,0.656],[0.157,0.656],[0.181,0.656],[0.205,0.656],[0.229,0.656],[0.254,0.656],[0.278,0.656],[0.302,0.656],[0.326,0.656],[0.35,0.656],[0.833,0.656],[0.857,0.656],[0.881,0.656],[0.905,0.656],[0.93,0.656],[0.954,0.656],[0.978,0.656],[0.012,0.669],[0.036,0.669],[0.06,0.669],[0.085,0.669],[0.109,0.669],[0.133,0.669],[0.157,0.669],[0.181,0.669],[0.205,0.669],[0.229,0.669],[0.254,0.669],[0.278,0.669],[0.302,0.669],[0.326,0.669],[0.785,0.669],[0.809,0.669],[0.833,0.669],[0.857,0.669],[0.881,0.669],[0.905,0.669],[0.93,0.669],[0.954,0.669],[0.978,0.669],[0.012,0.681],[0.036,0.681],[0.06,0.681],[0.085,0.681],[0.109,0.681],[0.133,0.681],[0.157,0.681],[0.181,0.681],[0.205,0.681],[0.229,0.681],[0.254,0.681],[0.278,0.681],[0.302,0.681],[0.471,0.681],[0.495,0.681],[0.785,0.681],[0.809,0.681],[0.833,0.681],[0.857,0.681],[0.881,0.681],[0.905,0.681],[0.93,0.681],[0.954,0.681],[0.978,0.681],[0.012,0.694],[0.036,0.694],[0.06,0.694],[0.085,0.694],[0.109,0.694],[0.133,0.694],[0.157,0.694],[0.181,0.694],[0.205,0.694],[0.229,0.694],[0.254,0.694],[0.278,0.694],[0.471,0.694],[0.495,0.694],[0.519,0.694],[0.809,0.694],[0.833,0.694],[0.857,0.694],[0.881,0.694],[0.905,0.694],[0.93,0.694],[0.954,0.694],[0.978,0.694],[0.012,0.706],[0.036,0.706],[0.06,0.706],[0.085,0.706],[0.109,0.706],[0.133,0.706],[0.157,0.706],[0.181,0.706],[0.205,0.706],[0.229,0.706],[0.254,0.706],[0.278,0.706],[0.423,0.706],[0.447,0.706],[0.471,0.706],[0.495,0.706],[0.519,0.706],[0.543,0.706],[0.809,0.706],[0.833,0.706],[0.857,0.706],[0.881,0.706],[0.905,0.706],[0.93,0.706],[0.954,0.706],[0.978,0.706],[0.012,0.719],[0.036,0.719],[0.06,0.719],[0.085,0.719],[0.109,0.719],[0.133,0.719],[0.157,0.719],[0.181,0.719],[0.205,0.719],[0.374,0.719],[0.398,0.719],[0.423,0.719],[0.447,0.719],[0.495,0.719],[0.519,0.719],[0.543,0.719],[0.809,0.719],[0.833,0.719],[0.857,0.719],[0.881,0.719],[0.905,0.719],[0.93,0.719],[0.954,0.719],[0.978,0.719],[0.012,0.731],[0.036,0.731],[0.06,0.731],[0.085,0.731],[0.109,0.731],[0.133,0.731],[0.157,0.731],[0.181,0.731],[0.205,0.731],[0.229,0.731],[0.254,0.731],[0.278,0.731],[0.302,0.731],[0.374,0.731],[0.398,0.731],[0.423,0.731],[0.447,0.731],[0.471,0.731],[0.495,0.731],[0.519,0.731],[0.543,0.731],[0.567,0.731],[0.785,0.731],[0.809,0.731],[0.833,0.731],[0.857,0.731],[0.881,0.731],[0.905,0.731],[0.93,0.731],[0.954,0.731],[0.978,0.731],[0.012,0.744],[0.036,0.744],[0.06,0.744],[0.085,0.744],[0.109,0.744],[0.133,0.744],[0.157,0.744],[0.181,0.744],[0.205,0.744],[0.229,0.744],[0.254,0.744],[0.278,0.744],[0.35,0.744],[0.374,0.744],[0.398,0.744],[0.423,0.744],[0.447,0.744],[0.471,0.744],[0.495,0.744],[0.519,0.744],[0.543,0.744],[0.567,0.744],[0.809,0.744],[0.833,0.744],[0.857,0.744],[0.881,0.744],[0.905,0.744],[0.93,0.744],[0.954,0.744],[0.978,0.744],[0.012,0.756],[0.036,0.756],[0.06,0.756],[0.085,0.756],[0.109,0.756],[0.133,0.756],[0.157,0.756],[0.181,0.756],[0.205,0.756],[0.229,0.756],[0.254,0.756],[0.278,0.756],[0.35,0.756],[0.374,0.756],[0.423,0.756],[0.471,0.756],[0.495,0.756],[0.519,0.756],[0.543,0.756],[0.567,0.756],[0.785,0.756],[0.809,0.756],[0.833,0.756],[0.857,0.756],[0.881,0.756],[0.905,0.756],[0.93,0.756],[0.954,0.756],[0.978,0.756],[0.012,0.769],[0.036,0.769],[0.06,0.769],[0.085,0.769],[0.109,0.769],[0.133,0.769],[0.157,0.769],[0.181,0.769],[0.205,0.769],[0.229,0.769],[0.254,0.769],[0.278,0.769],[0.302,0.769],[0.326,0.769],[0.35,0.769],[0.374,0.769],[0.398,0.769],[0.423,0.769],[0.447,0.769],[0.471,0.769],[0.495,0.769],[0.519,0.769],[0.543,0.769],[0.567,0.769],[0.785,0.769],[0.809,0.769],[0.833,0.769],[0.857,0.769],[0.881,0.769],[0.905,0.769],[0.93,0.769],[0.954,0.769],[0.978,0.769],[0.012,0.781],[0.036,0.781],[0.06,0.781],[0.085,0.781],[0.109,0.781],[0.133,0.781],[0.157,0.781],[0.181,0.781],[0.205,0.781],[0.229,0.781],[0.254,0.781],[0.278,0.781],[0.302,0.781],[0.326,0.781],[0.35,0.781],[0.374,0.781],[0.398,0.781],[0.423,0.781],[0.447,0.781],[0.471,0.781],[0.495,0.781],[0.519,0.781],[0.543,0.781],[0.785,0.781],[0.809,0.781],[0.833,0.781],[0.857,0.781],[0.881,0.781],[0.905,0.781],[0.93,0.781],[0.954,0.781],[0.978,0.781],[0.012,0.794],[0.036,0.794],[0.06,0.794],[0.085,0.794],[0.109,0.794],[0.133,0.794],[0.157,0.794],[0.181,0.794],[0.205,0.794],[0.229,0.794],[0.254,0.794],[0.278,0.794],[0.302,0.794],[0.326,0.794],[0.35,0.794],[0.374,0.794],[0.398,0.794],[0.423,0.794],[0.447,0.794],[0.471,0.794],[0.495,0.794],[0.519,0.794],[0.543,0.794],[0.736,0.794],[0.761,0.794],[0.785,0.794],[0.809,0.794],[0.833,0.794],[0.857,0.794],[0.881,0.794],[0.905,0.794],[0.93,0.794],[0.954,0.794],[0.978,0.794],[0.012,0.806],[0.036,0.806],[0.06,0.806],[0.085,0.806],[0.109,0.806],[0.133,0.806],[0.157,0.806],[0.181,0.806],[0.205,0.806],[0.229,0.806],[0.254,0.806],[0.278,0.806],[0.302,0.806],[0.326,0.806],[0.35,0.806],[0.374,0.806],[0.398,0.806],[0.423,0.806],[0.447,0.806],[0.471,0.806],[0.495,0.806],[0.519,0.806],[0.543,0.806],[0.736,0.806],[0.761,0.806],[0.785,0.806],[0.809,0.806],[0.833,0.806],[0.857,0.806],[0.881,0.806],[0.905,0.806],[0.93,0.806],[0.954,0.806],[0.978,0.806],[0.012,0.819],[0.036,0.819],[0.06,0.819],[0.085,0.819],[0.109,0.819],[0.133,0.819],[0.157,0.819],[0.181,0.819],[0.205,0.819],[0.229,0.819],[0.254,0.819],[0.278,0.819],[0.302,0.819],[0.326,0.819],[0.35,0.819],[0.374,0.819],[0.398,0.819],[0.423,0.819],[0.447,0.819],[0.471,0.819],[0.736,0.819],[0.761,0.819],[0.785,0.819],[0.809,0.819],[0.833,0.819],[0.857,0.819],[0.881,0.819],[0.905,0.819],[0.93,0.819],[0.954,0.819],[0.978,0.819],[0.012,0.831],[0.036,0.831],[0.06,0.831],[0.085,0.831],[0.109,0.831],[0.133,0.831],[0.157,0.831],[0.181,0.831],[0.205,0.831],[0.229,0.831],[0.254,0.831],[0.278,0.831],[0.302,0.831],[0.326,0.831],[0.35,0.831],[0.374,0.831],[0.398,0.831],[0.423,0.831],[0.447,0.831],[0.471,0.831],[0.495,0.831],[0.519,0.831],[0.543,0.831],[0.567,0.831],[0.592,0.831],[0.761,0.831],[0.785,0.831],[0.809,0.831],[0.833,0.831],[0.857,0.831],[0.881,0.831],[0.905,0.831],[0.93,0.831],[0.954,0.831],[0.978,0.831],[0.012,0.844],[0.036,0.844],[0.06,0.844],[0.085,0.844],[0.109,0.844],[0.133,0.844],[0.157,0.844],[0.181,0.844],[0.205,0.844],[0.229,0.844],[0.254,0.844],[0.278,0.844],[0.302,0.844],[0.326,0.844],[0.35,0.844],[0.374,0.844],[0.398,0.844],[0.423,0.844],[0.447,0.844],[0.471,0.844],[0.495,0.844],[0.519,0.844],[0.543,0.844],[0.567,0.844],[0.592,0.844],[0.712,0.844],[0.761,0.844],[0.785,0.844],[0.809,0.844],[0.833,0.844],[0.857,0.844],[0.881,0.844],[0.905,0.844],[0.93,0.844],[0.954,0.844],[0.978,0.844],[0.012,0.856],[0.036,0.856],[0.06,0.856],[0.085,0.856],[0.109,0.856],[0.133,0.856],[0.157,0.856],[0.181,0.856],[0.205,0.856],[0.229,0.856],[0.254,0.856],[0.278,0.856],[0.302,0.856],[0.326,0.856],[0.35,0.856],[0.374,0.856],[0.398,0.856],[0.423,0.856],[0.447,0.856],[0.471,0.856],[0.567,0.856],[0.688,0.856],[0.712,0.856],[0.736,0.856],[0.761,0.856],[0.785,0.856],[0.809,0.856],[0.833,0.856],[0.857,0.856],[0.881,0.856],[0.905,0.856],[0.93,0.856],[0.954,0.856],[0.978,0.856],[0.012,0.869],[0.036,0.869],[0.06,0.869],[0.085,0.869],[0.109,0.869],[0.133,0.869],[0.157,0.869],[0.181,0.869],[0.205,0.869],[0.229,0.869],[0.254,0.869],[0.278,0.869],[0.302,0.869],[0.326,0.869],[0.35,0.869],[0.374,0.869],[0.398,0.869],[0.423,0.869],[0.447,0.869],[0.664,0.869],[0.688,0.869],[0.712,0.869],[0.736,0.869],[0.761,0.869],[0.785,0.869],[0.809,0.869],[0.833,0.869],[0.857,0.869],[0.881,0.869],[0.905,0.869],[0.93,0.869],[0.954,0.869],[0.978,0.869],[0.012,0.881],[0.036,0.881],[0.06,0.881],[0.085,0.881],[0.109,0.881],[0.133,0.881],[0.157,0.881],[0.181,0.881],[0.205,0.881],[0.229,0.881],[0.254,0.881],[0.278,0.881],[0.302,0.881],[0.326,0.881],[0.35,0.881],[0.374,0.881],[0.398,0.881],[0.64,0.881],[0.664,0.881],[0.688,0.881],[0.712,0.881],[0.736,0.881],[0.761,0.881],[0.785,0.881],[0.809,0.881],[0.833,0.881],[0.857,0.881],[0.881,0.881],[0.905,0.881],[0.93,0.881],[0.954,0.881],[0.978,0.881],[0.012,0.894],[0.036,0.894],[0.06,0.894],[0.085,0.894],[0.109,0.894],[0.133,0.894],[0.157,0.894],[0.181,0.894],[0.205,0.894],[0.229,0.894],[0.254,0.894],[0.278,0.894],[0.302,0.894],[0.326,0.894],[0.35,0.894],[0.374,0.894],[0.398,0.894],[0.64,0.894],[0.664,0.894],[0.688,0.894],[0.712,0.894],[0.736,0.894],[0.761,0.894],[0.785,0.894],[0.809,0.894],[0.833,0.894],[0.857,0.894],[0.881,0.894],[0.905,0.894],[0.93,0.894],[0.954,0.894],[0.978,0.894],[0.012,0.906],[0.036,0.906],[0.06,0.906],[0.085,0.906],[0.109,0.906],[0.133,0.906],[0.157,0.906],[0.181,0.906],[0.205,0.906],[0.229,0.906],[0.254,0.906],[0.278,0.906],[0.326,0.906],[0.592,0.906],[0.616,0.906],[0.64,0.906],[0.664,0.906],[0.688,0.906],[0.712,0.906],[0.736,0.906],[0.761,0.906],[0.785,0.906],[0.809,0.906],[0.833,0.906],[0.857,0.906],[0.881,0.906],[0.905,0.906],[0.93,0.906],[0.954,0.906],[0.978,0.906],[0.012,0.919],[0.036,0.919],[0.06,0.919],[0.085,0.919],[0.109,0.919],[0.133,0.919],[0.157,0.919],[0.181,0.919],[0.205,0.919],[0.229,0.919],[0.254,0.919],[0.278,0.919],[0.302,0.919],[0.326,0.919],[0.35,0.919],[0.374,0.919],[0.592,0.919],[0.616,0.919],[0.64,0.919],[0.664,0.919],[0.688,0.919],[0.712,0.919],[0.736,0.919],[0.761,0.919],[0.785,0.919],[0.809,0.919],[0.833,0.919],[0.857,0.919],[0.881,0.919],[0.905,0.919],[0.93,0.919],[0.954,0.919],[0.978,0.919],[0.012,0.931],[0.036,0.931],[0.06,0.931],[0.085,0.931],[0.109,0.931],[0.133,0.931],[0.157,0.931],[0.181,0.931],[0.205,0.931],[0.229,0.931],[0.254,0.931],[0.278,0.931],[0.302,0.931],[0.326,0.931],[0.35,0.931],[0.374,0.931],[0.398,0.931],[0.567,0.931],[0.592,0.931],[0.616,0.931],[0.64,0.931],[0.664,0.931],[0.688,0.931],[0.712,0.931],[0.736,0.931],[0.761,0.931],[0.785,0.931],[0.809,0.931],[0.833,0.931],[0.857,0.931],[0.881,0.931],[0.905,0.931],[0.93,0.931],[0.954,0.931],[0.978,0.931],[0.012,0.944],[0.036,0.944],[0.06,0.944],[0.085,0.944],[0.109,0.944],[0.133,0.944],[0.157,0.944],[0.181,0.944],[0.205,0.944],[0.229,0.944],[0.254,0.944],[0.278,0.944],[0.302,0.944],[0.326,0.944],[0.35,0.944],[0.374,0.944],[0.398,0.944],[0.567,0.944],[0.592,0.944],[0.616,0.944],[0.64,0.944],[0.664,0.944],[0.688,0.944],[0.712,0.944],[0.736,0.944],[0.761,0.944],[0.785,0.944],[0.809,0.944],[0.833,0.944],[0.857,0.944],[0.881,0.944],[0.905,0.944],[0.93,0.944],[0.954,0.944],[0.978,0.944],[0.012,0.956],[0.036,0.956],[0.06,0.956],[0.085,0.956],[0.109,0.956],[0.133,0.956],[0.157,0.956],[0.181,0.956],[0.205,0.956],[0.229,0.956],[0.254,0.956],[0.278,0.956],[0.302,0.956],[0.326,0.956],[0.35,0.956],[0.374,0.956],[0.398,0.956],[0.423,0.956],[0.543,0.956],[0.567,0.956],[0.592,0.956],[0.616,0.956],[0.64,0.956],[0.664,0.956],[0.688,0.956],[0.712,0.956],[0.736,0.956],[0.761,0.956],[0.785,0.956],[0.809,0.956],[0.833,0.956],[0.857,0.956],[0.881,0.956],[0.905,0.956],[0.93,0.956],[0.954,0.956],[0.978,0.956],[0.012,0.969],[0.036,0.969],[0.06,0.969],[0.085,0.969],[0.109,0.969],[0.133,0.969],[0.157,0.969],[0.181,0.969],[0.205,0.969],[0.229,0.969],[0.254,0.969],[0.278,0.969],[0.302,0.969],[0.326,0.969],[0.35,0.969],[0.374,0.969],[0.398,0.969],[0.423,0.969],[0.543,0.969],[0.567,0.969],[0.592,0.969],[0.616,0.969],[0.64,0.969],[0.664,0.969],[0.688,0.969],[0.712,0.969],[0.736,0.969],[0.761,0.969],[0.785,0.969],[0.809,0.969],[0.833,0.969],[0.857,0.969],[0.881,0.969],[0.905,0.969],[0.93,0.969],[0.954,0.969],[0.978,0.969],[0.012,0.981],[0.036,0.981],[0.06,0.981],[0.085,0.981],[0.109,0.981],[0.133,0.981],[0.157,0.981],[0.181,0.981],[0.205,0.981],[0.229,0.981],[0.254,0.981],[0.278,0.981],[0.302,0.981],[0.326,0.981],[0.35,0.981],[0.374,0.981],[0.398,0.981],[0.423,0.981],[0.519,0.981],[0.543,0.981],[0.567,0.981],[0.592,0.981],[0.616,0.981],[0.64,0.981],[0.664,0.981],[0.688,0.981],[0.712,0.981],[0.736,0.981],[0.761,0.981],[0.785,0.981],[0.809,0.981],[0.833,0.981],[0.857,0.981],[0.881,0.981],[0.905,0.981],[0.93,0.981],[0.954,0.981],[0.978,0.981],[0.012,0.994],[0.036,0.994],[0.06,0.994],[0.085,0.994],[0.109,0.994],[0.133,0.994],[0.157,0.994],[0.181,0.994],[0.205,0.994],[0.229,0.994],[0.254,0.994],[0.278,0.994],[0.302,0.994],[0.326,0.994],[0.35,0.994],[0.374,0.994],[0.398,0.994],[0.423,0.994],[0.495,0.994],[0.519,0.994],[0.543,0.994],[0.567,0.994],[0.592,0.994],[0.616,0.994],[0.64,0.994],[0.664,0.994],[0.688,0.994],[0.712,0.994],[0.736,0.994],[0.761,0.994],[0.785,0.994],[0.809,0.994],[0.833,0.994],[0.857,0.994],[0.881,0.994],[0.905,0.994],[0.93,0.994],[0.954,0.994],[0.978,0.994]];          /* [x,y] */
+  var ROUTE=[[0.7294,0.0130],[0.7294,0.0190],[0.7294,0.0250],[0.7294,0.0310],[0.7294,0.0370],[0.7285,0.0429],[0.7273,0.0488],[0.7260,0.0547],[0.7248,0.0605],[0.7235,0.0664],[0.7223,0.0723],[0.7210,0.0781],[0.7197,0.0840],[0.7193,0.0900],[0.7183,0.0958],[0.7157,0.1012],[0.7118,0.1057],[0.7069,0.1092],[0.7015,0.1118],[0.6960,0.1142],[0.6904,0.1163],[0.6848,0.1184],[0.6791,0.1205],[0.6735,0.1226],[0.6680,0.1249],[0.6627,0.1277],[0.6579,0.1313],[0.6539,0.1357],[0.6510,0.1409],[0.6493,0.1466],[0.6480,0.1525],[0.6478,0.1585],[0.6493,0.1642],[0.6527,0.1691],[0.6573,0.1729],[0.6627,0.1755],[0.6685,0.1772],[0.6743,0.1786],[0.6801,0.1799],[0.6860,0.1810],[0.6919,0.1823],[0.6977,0.1838],[0.7033,0.1859],[0.7086,0.1887],[0.7132,0.1925],[0.7167,0.1974],[0.7187,0.2030],[0.7200,0.2089],[0.7212,0.2147],[0.7233,0.2203],[0.7257,0.2258],[0.7281,0.2313],[0.7304,0.2369],[0.7328,0.2424],[0.7351,0.2479],[0.7361,0.2538],[0.7361,0.2598],[0.7355,0.2657],[0.7342,0.2716],[0.7330,0.2775],[0.7317,0.2833],[0.7304,0.2892],[0.7281,0.2947],[0.7257,0.3002],[0.7233,0.3057],[0.7207,0.3111],[0.7175,0.3162],[0.7141,0.3211],[0.7102,0.3257],[0.7058,0.3298],[0.7012,0.3335],[0.6964,0.3372],[0.6917,0.3409],[0.6873,0.3450],[0.6826,0.3488],[0.6778,0.3524],[0.6729,0.3557],[0.6680,0.3593],[0.6634,0.3631],[0.6590,0.3671],[0.6551,0.3717],[0.6525,0.3771],[0.6511,0.3829],[0.6511,0.3889],[0.6515,0.3949],[0.6532,0.4006],[0.6555,0.4061],[0.6573,0.4118],[0.6586,0.4177],[0.6590,0.4236],[0.6590,0.4296],[0.6590,0.4356],[0.6590,0.4416],[0.6590,0.4476],[0.6590,0.4536],[0.6590,0.4596],[0.6590,0.4656],[0.6590,0.4716],[0.6590,0.4776],[0.6590,0.4836],[0.6595,0.4896],[0.6608,0.4954],[0.6620,0.5013],[0.6633,0.5072],[0.6645,0.5130],[0.6658,0.5189],[0.6671,0.5248],[0.6683,0.5306],[0.6690,0.5366],[0.6690,0.5426],[0.6690,0.5486],[0.6690,0.5546],[0.6690,0.5606],[0.6690,0.5666],[0.6690,0.5726],[0.6690,0.5786],[0.6690,0.5846],[0.6690,0.5906],[0.6690,0.5966],[0.6690,0.6026],[0.6690,0.6086],[0.6690,0.6146],[0.6690,0.6206],[0.6690,0.6266],[0.6690,0.6326],[0.6690,0.6386],[0.6690,0.6446],[0.6690,0.6506],[0.6696,0.6565],[0.6709,0.6624],[0.6712,0.6683],[0.6702,0.6742],[0.6679,0.6797],[0.6655,0.6852],[0.6631,0.6908],[0.6608,0.6963],[0.6581,0.7016],[0.6541,0.7061],[0.6497,0.7102],[0.6453,0.7143],[0.6416,0.7189],[0.6388,0.7241],[0.6364,0.7297],[0.6340,0.7352],[0.6317,0.7407],[0.6293,0.7462],[0.6278,0.7520],[0.6288,0.7579],[0.6320,0.7629],[0.6353,0.7679],[0.6385,0.7730],[0.6418,0.7780],[0.6450,0.7831],[0.6483,0.7881],[0.6515,0.7932],[0.6548,0.7982],[0.6574,0.8036],[0.6588,0.8094],[0.6590,0.8154],[0.6587,0.8214],[0.6571,0.8271],[0.6545,0.8325],[0.6510,0.8374],[0.6470,0.8418],[0.6426,0.8459],[0.6379,0.8497],[0.6331,0.8532],[0.6281,0.8565],[0.6229,0.8595],[0.6177,0.8625],[0.6124,0.8653],[0.6070,0.8680],[0.6017,0.8708],[0.5964,0.8735],[0.5911,0.8763],[0.5857,0.8791],[0.5804,0.8818],[0.5752,0.8847],[0.5700,0.8878],[0.5648,0.8908],[0.5596,0.8938],[0.5544,0.8968],[0.5493,0.9000],[0.5443,0.9033],[0.5393,0.9066],[0.5344,0.9101],[0.5297,0.9138],[0.5249,0.9174],[0.5204,0.9213],[0.5160,0.9254],[0.5116,0.9295],[0.5072,0.9336],[0.5028,0.9377],[0.4986,0.9420],[0.4944,0.9462],[0.4901,0.9504],[0.4899,0.9505]];          /* the road the bright dot follows */
+
+  var css =
+    '.city-band{position:relative;background:var(--paper,#eceae4);height:100vh;overflow:hidden;' +
+      'border-top:1px solid rgba(7,41,27,.08);border-bottom:1px solid rgba(7,41,27,.08)}' +
+    '.city-band .cb-stage{position:absolute;inset:0}' +
+    '.city-band canvas{position:absolute;inset:0;width:100%;height:100%;display:block}' +
+    '.city-band .cb-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;' +
+      'background:radial-gradient(140% 105% at 55% 42%,transparent 52%,rgba(236,234,228,.6) 100%)}' +
+    /* main pinned map: dark-green base + edge transition fades to ink, not white */
+    '.city-band.cb-ink{background:#07291B}' +
+    '.city-band.cb-ink .cb-stage::after{background:radial-gradient(140% 105% at 55% 42%,transparent 54%,rgba(7,41,27,.66) 100%)}' +
+    '.city-band .cb-top{position:absolute;top:16px;left:0;right:0;text-align:center;z-index:3;pointer-events:none}' +
+    '.city-band .cb-label{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;' +
+      'color:var(--pulse,#B8F5D2);background:rgba(7,41,27,.55);padding:5px 11px;border-radius:20px}' +
+    '.city-band .cb-legend{position:absolute;bottom:14px;left:0;right:0;text-align:center;z-index:3;pointer-events:none}' +
+    '.city-band .cb-legend span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;color:rgba(236,234,228,.78);' +
+      'background:rgba(7,41,27,.55);padding:5px 11px;border-radius:20px}' +
+    '.city-band .cb-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 0 12px;vertical-align:middle}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function sevCol(c){ return c===0?C_FLOW:c===1?C_SLOW:C_JAM; }
+
+  function init(band){
+    var stage=document.createElement('div'); stage.className='cb-stage';
+    stage.innerHTML='<canvas></canvas>' +
+      '<div class="cb-top"><span class="cb-label">'+(band.getAttribute('data-label')||'Mumbai, live flow')+'</span></div>' +
+      '<div class="cb-legend"><span><i style="background:#3DDC68"></i>fast<i style="background:#FFC53D"></i>slow<i style="background:#FF4136"></i>stopped</span></div>';
+    band.appendChild(stage);
+
+    var cv=stage.querySelector('canvas'), ctx=cv.getContext('2d');
+    /* main pinned map renders on dark green (front-page map look); the faded
+       background instances behind text stay on light paper so dark copy stays legible */
+    var BG = band.getAttribute('data-bg')==='1' ? '#eceae4' : '#07291B';
+    if(BG!=='#eceae4') band.classList.add('cb-ink');
+    var dpr=Math.min(devicePixelRatio||1,1.5), W=0,H=0;
+    var route=ROUTE, trailCol=new Array(route.length), cov;
+
+    function resize(){ W=band.clientWidth; H=band.clientHeight; if(!W||!H) return;
+      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); draw(progress()); }
+    function cover(){ var s=Math.max(W/IW,H/IH); return {s:s,ox:(W-IW*s)/2,oy:(H-IH*s)/2}; }
+    function SX(nx){ return cov.ox+nx*IW*cov.s; }
+    function SY(ny){ return cov.oy+ny*IH*cov.s; }
+    function dab(x,y,r,c){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill(); }
+
+    function draw(p, now){
+      if(!W) return; if(now==null) now=performance.now();
+      cov=cover();
+      ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+      var rD=Math.max(1.1, DOTPX*cov.s*0.42), i;
+      /* sea - sparse GREEN dots that breathe (width + alpha pulse), landing-page style */
+      for(i=0;i<WATER.length;i+=SEA_STEP){ var wd=WATER[i], ph=i*0.9, pu=0.5+0.5*Math.sin(now*0.0016+ph);
+        dab(SX(wd[0]),SY(wd[1]), rD*(0.35+1.05*pu), 'rgba('+C_SEA+','+(0.16+0.40*pu).toFixed(3)+')'); }
+      /* roads - dotted network that ignites in traffic colours behind the front */
+      for(i=0;i<ROADS.length;i++){
+        var d=ROADS[i], x=SX(d[0]), y=SY(d[1]), lead=p-d[2], col, rad;
+        if(lead<=0){ col='rgba('+C_DIM+',0.16)'; rad=rD*0.7; }
+        else if(lead<FRONT){ var f=lead/FRONT; col='rgba(236,234,228,'+(0.9-0.4*f).toFixed(3)+')'; rad=rD*(1.2-0.3*f); }
+        else { col='rgba('+sevCol(d[3])+',0.62)'; rad=rD*0.92; }
+        dab(x,y,rad,col);
+      }
+      /* upcoming road of the dot - faint hint */
+      var fp=p*(route.length-1), fi=Math.floor(fp);
+      for(i=fi+1;i<route.length;i++){ var Pa=route[i]; dab(SX(Pa[0]),SY(Pa[1]), rD*0.5,'rgba(236,234,228,0.22)'); }
+      /* travelled road - bright, coloured by SCROLL SPEED */
+      for(i=0;i<=fi && i<route.length;i++){ var Pb=route[i]; dab(SX(Pb[0]),SY(Pb[1]), rD*1.35,'rgba('+(trailCol[i]||C_DIM)+',0.98)'); }
+      /* moving head */
+      var A=route[fi], B=route[Math.min(route.length-1,fi+1)], t=fp-fi;
+      var hx=SX(A[0]+(B[0]-A[0])*t), hy=SY(A[1]+(B[1]-A[1])*t);
+      dab(hx,hy,rD*4.6,'rgba(184,245,210,0.18)'); dab(hx,hy,rD*2.8,'rgba(184,245,210,0.45)'); dab(hx,hy,rD*1.8,'rgba(236,234,228,1)');
+    }
+
+    function progress(){
+      if(reduced) return 1;
+      var track=band.closest&&band.closest('.rmi-split');
+      if(track){ var rs=track.getBoundingClientRect(), span=rs.height-innerHeight;
+        if(span<=0) return clamp((innerHeight-rs.top)/(innerHeight+rs.height),0,1);
+        return clamp((0-rs.top)/span,0,1); }
+      var r=band.getBoundingClientRect(); return clamp((innerHeight-r.top)/(innerHeight+r.height),0,1);
+    }
+
+    var inView=false, inSplit=!!(band.closest&&band.closest('.rmi-split'));
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){inView=e.isIntersecting;});}); io.observe(band);
+    var lastP=-1,lastT=0,vel=0,lastFi=-1,lastDraw=0,PULSE=inSplit;
+    function frame(){
+      var now=performance.now(), p=progress();
+      if(lastP<0){lastP=p;lastT=now;}
+      var dt=Math.max(1,now-lastT), inst=Math.abs(p-lastP)/(dt/1000);
+      vel=vel*0.78+inst*0.22;
+      var fi=Math.floor(p*(route.length-1));
+      if(fi>lastFi){ var col=vel>FAST?C_FLOW:vel>MED?C_SLOW:C_JAM; for(var k=Math.max(0,lastFi+1);k<=fi;k++) trailCol[k]=col; lastFi=fi; }
+      if(inView){
+        if(PULSE){ if(now-lastDraw>=33){ draw(p, now); lastDraw=now; } }   /* main panel: pulse, capped ~30fps */
+        else if(p!==lastP){ draw(p, now); }                                /* backgrounds: redraw only while scrolling */
+      } else if(inSplit && p!==lastP){ draw(p, now); }
+      lastP=p; lastT=now;
+      requestAnimationFrame(frame);
+    }
+    if(!reduced) requestAnimationFrame(frame);
+    var rt; addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,160);});
+    try{ window.__cbDebug=function(){return {p:+progress().toFixed(3),vel:+vel.toFixed(3),W:W,H:H,inSplit:inSplit,roads:ROADS.length,routeLen:route.length,reduced:reduced};};}catch(e){}
+    resize();
+    if(reduced){ for(var z=0;z<trailCol.length;z++) trailCol[z]=C_FLOW; draw(1); }
+  }
+  function boot(){ [].slice.call(document.querySelectorAll('.city-band')).forEach(init); }
+  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+
+</script>
+<!-- dashboard launcher toggle (matches front page) -->
+<script>
+(function(){var b=document.getElementById('dashLaunch'),m=document.getElementById('dashMenu');if(b&&m){
+b.addEventListener('click',function(e){e.stopPropagation();var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o);});
+document.addEventListener('click',function(e){if(!m.contains(e.target)&&e.target!==b){m.classList.remove('open');b.setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.classList.remove('open');b.setAttribute('aria-expanded','false');}});}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /delhi-city.html
+Disallow: /building_04.obj
+Disallow: /building_05.obj
+
+Sitemap: https://trafficure.com/sitemap.xml

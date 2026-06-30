@@ -1,0 +1,337 @@
+/* ============================================================
+   RESPONSIVE FIXES — TraffiCure mobile audit
+   Load AFTER style.css + inline <style> blocks.
+   Breakpoints: 760px (tablet), 480px (phone), 380px (small phone)
+   ============================================================ */
+
+/* ── CRITICAL: prevent content overflow on mobile ── */
+@media (max-width:980px) {
+  /* The .story container can grow wider than viewport due to fixed/absolute
+     positioned children (particles, fusion funnel, etc). Force it and its
+     sections to clip to the viewport so text never gets cut off. */
+  .story { max-width: 100vw; overflow-x: hidden; }
+  .story .sec { max-width: 100vw !important; overflow: visible; box-sizing: border-box !important; }
+  .story .sec .copy { overflow-wrap: break-word; word-break: break-word; }
+  .story .sec .dlg h2 { overflow-wrap: break-word !important; word-break: break-word !important; }
+  .story .sec .dlg p { overflow-wrap: break-word !important; word-break: break-word !important; max-width: 100% !important; }
+  .story .sec .copy p { max-width: 100% !important; }
+
+  /* Hide fixed map-overlay elements that bleed past the rail on mobile.
+     #gml holds the WHY NOW phone mockups + Google Maps pins — push them
+     BEHIND the frosted panel so they show through the glass as a soft
+     background texture rather than floating on top of text. */
+  #gml { z-index: 5 !important; }
+  #ffTc, #ffIntake, .ff-src, #aiFx, #aiLabel { display: none !important; }
+  #policeMapLabels { display: none !important; }
+  .scn-cursor, .scn-ripple, .scn-xmark { display: none !important; }
+
+  /* Clear the white wash/haze/focus overlays on mobile so the 3D city
+     map actually shows through the frosted panel. Without this, you're
+     looking through translucent glass at a stack of white gradients. */
+  .wash { opacity: 0.25 !important; }
+  #textfocus { opacity: 0 !important; }
+  #heroHaze { opacity: 0 !important; }
+  .dimveil { opacity: 0 !important; }
+
+  /* Proof maps: reduce card height in mobile single-column */
+  .proof-maps .pm-map { height: 140px !important; }
+  .proof-maps .pm-card { border-radius: 10px; }
+  .proof-maps .pm-meta { padding: 5px 8px; }
+  .proof-maps .pm-city { font-size: 12px; }
+  .proof-maps .pm-st { font-size: 8px; }
+}
+
+/* ── SAFE AREA INSETS (notch / Dynamic Island) ── */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .brand { margin-top: calc(22px + env(safe-area-inset-top, 0px)) !important; }
+  .dash-launch { top: calc(28px + env(safe-area-inset-top, 0px)) !important; }
+  .dash-menu { top: calc(84px + env(safe-area-inset-top, 0px)) !important; }
+  .status { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  #visBar { bottom: calc(8vh + env(safe-area-inset-bottom, 0px)); }
+  #roadLegend { bottom: calc(7vh + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width:700px) {
+  @supports (padding-top: env(safe-area-inset-top)) {
+    .brand { margin-top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+    .dash-launch { top: calc(16px + env(safe-area-inset-top, 0px)) !important; }
+    .dash-menu { top: calc(66px + env(safe-area-inset-top, 0px)) !important; }
+  }
+}
+
+/* ── [C1] HERO TEXT WRAPPING ── */
+@media (max-width:760px) {
+  h1 .row { white-space: normal !important; }
+  .hero-left h1 { font-size: clamp(36px, 9vw, 56px); }
+}
+@media (max-width:480px) {
+  .hero-left h1 { font-size: clamp(32px, 8.5vw, 42px); }
+}
+
+/* ── [C2] GAP DIALOGUE FULL-WIDTH ON SMALL SCREENS ── */
+@media (max-width:760px) {
+  .gap-dlg .dlg { width: 100% !important; max-width: none !important; }
+  .dlg { width: 100% !important; }
+}
+
+/* ── [C3 + H7] COMPARISON TABLE — tighter cells, scrollable ── */
+@media (max-width:760px) {
+  .cmp-wrap { position: relative; }
+  /* scroll shadow hint */
+  .cmp-wrap::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px;
+    background: linear-gradient(90deg, transparent, rgba(236, 234, 228, .7));
+    pointer-events: none; z-index: 1;
+  }
+  .cmp-table thead th,
+  .cmp-table tbody th,
+  .cmp-table td { padding: 10px 10px; font-size: 12.5px; }
+  .cmp-table tbody th { font-size: 13px; }
+}
+
+/* ── [C4] FEATURE CARDS — no flip on touch, shorter ── */
+@media (max-width:760px) {
+  .feature { min-height: 360px; perspective: none; }
+  .flip { transform-style: flat; }
+  .feature:hover .flip { transform: none; }
+  /* show back image below the front content instead of flip */
+  .face.front, .face.back {
+    position: relative; backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+  }
+  .face.back { transform: none; height: 200px; }
+  .face.back img { border-top: 1px solid var(--ink-25, rgba(7,41,27,.25)); }
+}
+@media (max-width:480px) {
+  .feature { min-height: auto; }
+  .face.back { height: 160px; }
+  .feat-grid { gap: 20px; padding: 0 20px; }
+}
+
+/* ── [C5] KPI / HEX GRIDS — collapse on phone ── */
+@media (max-width:480px) {
+  .hx-kpis { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+  .fd-kpis { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+  .kpi-grid { grid-template-columns: 1fr !important; }
+  .cp-tabs { gap: 4px; }
+  .cp-tab { font-size: 11px; padding: 6px 6px; }
+}
+
+/* ── [C6] ALERT CARDS — better name/delay balance ── */
+@media (max-width:480px) {
+  .al-name { font-size: 13px; min-width: 0; }
+  .al-delay { font-size: 15px; }
+  .al-stat { padding: 6px 8px; font-size: 11px; gap: 4px; }
+  .al-stats { flex-wrap: wrap; }
+}
+
+/* ── [H1] PROOF MAPS → 2-col compact on phones, 1-col on tiny ── */
+@media (max-width:480px) {
+  .proof-maps { grid-template-columns: 1fr 1fr !important; gap: 8px !important; max-width: none; }
+  .proof-maps .pm-map { height: 100px !important; }
+  .proof-maps .pm-city { font-size: 11px; }
+  .proof-maps .pm-st { font-size: 7px; letter-spacing: .1em; }
+}
+@media (max-width:360px) {
+  .proof-maps { grid-template-columns: 1fr !important; max-width: 280px; }
+  .proof-maps .pm-map { height: 120px !important; }
+}
+
+/* ── [H2] DOORS — remove square aspect on narrow phones ── */
+@media (max-width:480px) {
+  .door { aspect-ratio: auto; padding: 22px 20px; }
+  .doors { gap: 16px; width: 100%; }
+}
+
+/* ── [H3] PERSONA TABS — smaller on phones ── */
+@media (max-width:480px) {
+  .aud-tab { font-size: 12px; padding: 7px 12px 7px 8px; gap: 7px; }
+  .aud-tab .aud-n { width: 18px; height: 18px; font-size: 10px; }
+  .aud-tabs { gap: 6px; }
+}
+
+/* ── [H4] HERO TEXT-STROKE — reduce on small screens ── */
+@media (max-width:760px) {
+  h1 em { -webkit-text-stroke: 1.5px var(--ink, #07291B) !important; }
+}
+@media (max-width:480px) {
+  h1 em { -webkit-text-stroke: 1px var(--ink, #07291B) !important; }
+}
+
+/* ── [H5] POWERED-BY BADGE — shrink on very small phones ── */
+@media (max-width:400px) {
+  .gmaps-badge { padding: 5px 12px 5px 11px !important; gap: 8px !important; }
+  .gm-pre { font-size: 9px; letter-spacing: .16em; }
+  .gm-logo { height: 19px; }
+}
+
+/* ── [M2] TOUCH TARGETS — minimum 44px ── */
+@media (max-width:760px) {
+  .pill { padding: 12px 15px; min-height: 44px; display: inline-flex; align-items: center; }
+  .nav-ring a { padding: 12px 14px !important; min-height: 44px; display: inline-flex; align-items: center; }
+  .btn { min-height: 44px; }
+  .mark { padding: 12px 14px; min-height: 44px; display: inline-flex; align-items: center; }
+  .qs-row { min-height: 48px; }
+}
+
+/* ── [M4] SECTION SPACING — kill blank gaps on mobile ── */
+@media (max-width:980px) {
+  /* Let content determine height, don't force 75vh of space */
+  .sec { min-height: auto !important; }
+  /* Tighter vertical padding */
+  .story .sec { padding-top: 5vh !important; padding-bottom: 5vh !important; }
+  /* Reduce the big top margins on early sections */
+  .sec[data-sec="1"] { margin-top: 6vh !important; }
+  .sec[data-sec="3"] { margin-top: 8vh !important; min-height: auto !important; }
+}
+@media (max-width:480px) {
+  .story .sec { padding-top: 3.5vh !important; padding-bottom: 3.5vh !important; }
+  .sec[data-sec="1"] { margin-top: 4vh !important; }
+  .sec[data-sec="3"] { margin-top: 5vh !important; }
+}
+
+/* ── [M5] VH → SVH normalization for iOS Safari ── */
+@supports (height: 100svh) {
+  @media (max-width:980px) {
+    .ui { height: 100svh; }
+  }
+}
+
+/* ── GENERAL MOBILE POLISH ── */
+@media (max-width:760px) {
+  /* Ensure body doesn't allow horizontal scroll */
+  html, body { overflow-x: hidden; }
+  html { overflow-x: clip; } /* modern alternative, works on iOS Safari */
+
+  /* Force ALL section copy to stay within bounds */
+  .story .sec .copy,
+  .story .sec .copy .dlg,
+  .story .sec .copy .dlg h2,
+  .story .sec .copy .dlg p,
+  .story .sec .copy > p {
+    max-width: 100% !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+  }
+
+  /* FUSION + WHY NOW + FOUNDATION: these sections had right-aligned
+     copy with var(--col) widths that clip on phones. Force full-width. */
+  .sec[data-sec="2"] .copy .dlg,
+  .sec[data-sec="3"] .copy .dlg,
+  .sec[data-sec="4"] .copy .dlg,
+  .sec[data-sec="5"] .copy .dlg {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Section 3 (FOUNDATION): remove sticky positioning on mobile */
+  .sec[data-sec="3"] .copy {
+    position: relative !important;
+    top: auto !important;
+  }
+
+  /* Tighter section padding on phones */
+  .s-statement,
+  .s-gmaps,
+  .s-features,
+  .s-method,
+  .s-compare,
+  .s-cta { padding-left: 20px; padding-right: 20px; }
+
+  /* Statement notes full-width */
+  .stmt-notes { grid-template-columns: 1fr; margin-left: 0; max-width: 100%; gap: 22px; }
+
+  /* Google Maps grid */
+  .gm-grid { grid-template-columns: 1fr; }
+  .gm-legend { flex-wrap: wrap; gap: 10px; font-size: 10px; }
+
+  /* CTA section */
+  .s-cta h2 { font-size: clamp(36px, 8vw, 64px); }
+
+  /* Method cards */
+  .cards { margin-left: 0; }
+
+  /* Split heading */
+  .split-head { grid-template-columns: 1fr; font-size: clamp(48px, 10vw, 120px); }
+  .split-head .half-r { border-left: none; border-top: 1px solid var(--ink-25, rgba(7,41,27,.25)); }
+
+  /* Feature band button */
+  .band-btn.feat-band { margin-left: 20px; margin-right: 20px; }
+}
+
+@media (max-width:480px) {
+  /* Hero CTA buttons stack */
+  .ctas { flex-direction: column; gap: 10px; }
+  .ctas .btn { width: 100%; justify-content: center; text-align: center; }
+
+  /* Dialogue boxes — tighter padding */
+  .dlg { padding: 18px 18px !important; }
+
+  /* Powers list */
+  .powers { padding: 16px 18px; }
+  .power h3 { font-size: 16px; }
+  .power p { font-size: 13.5px; }
+
+  /* Index narrative sections */
+  .story .sec { padding: 7vh 18px !important; }
+
+  /* Brand logo tighter */
+  .brand { margin-left: 12px !important; padding: 8px 14px 8px 8px; gap: 8px; }
+  .brand-badge { width: 32px; height: 32px; }
+  .brand-word { font-size: 16px; }
+
+  /* Copy label pill */
+  .copy .lbl { font-size: 10px; padding: 6px 11px; letter-spacing: .2em; }
+
+  /* Copy headings */
+  .copy h2 { font-size: clamp(24px, 6vw, 40px); }
+
+  /* Scenario popup (in case not hidden) */
+  .scn-pop { width: calc(100vw - 32px) !important; left: 16px !important; bottom: 80px !important; }
+}
+
+/* ── RMI / WHY-US / BLOG — small phone fixes ── */
+@media (max-width:480px) {
+  /* Section padding */
+  .sec { padding: 8vh 18px; }
+
+  /* Hero heading */
+  .hero h1 { font-size: clamp(34px, 9vw, 56px) !important; }
+
+  /* CTA row */
+  .cta-row { flex-direction: column; gap: 10px; }
+  .cta-row .btn { width: 100%; justify-content: center; }
+
+  /* Ticks wrap */
+  .ticks { gap: 8px 16px; }
+  .tick { font-size: 11px; }
+
+  /* Grid note layout */
+  .note { grid-template-columns: 1fr; gap: 8px; }
+  .note .num { margin-bottom: -4px; }
+
+  /* FAQ padding */
+  details.q summary { padding: 18px 36px 18px 0; font-size: clamp(16px, 4vw, 20px); }
+
+  /* Newsletter form */
+  .sub-form { flex-direction: column; }
+  .sub-form input { width: 100%; min-width: auto; }
+  .sub-form .btn { width: 100%; justify-content: center; }
+
+  /* Blog featured post */
+  .feat { border-radius: 14px; }
+  .feat .art { min-height: 160px; }
+}
+
+/* ── SMALL PHONE (≤ 380px) — iPhone SE, Galaxy S21 ── */
+@media (max-width:380px) {
+  :root {
+    --gutter: 16px;
+    --h-size: clamp(22px, 5.5vw, 30px);
+    --text-size: clamp(14px, 3.8vw, 16px);
+  }
+  .hero-left h1 { font-size: clamp(28px, 8vw, 36px); }
+  .dash-label { display: none; } /* just show the globe on very small phones */
+  .dash-launch { padding: 0 !important; border-radius: 50%; }
+  .dash-globe { border: none; }
+}
